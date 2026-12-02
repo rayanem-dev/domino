@@ -150,11 +150,11 @@ function draw(){const v=cur,nw=trackNew(v),t=v.mode=='team',host=v.players[0].ui
   ${host?`<button onclick="act('start')" ${(t?v.players.length<4:v.players.length<2)?'disabled':''}>${tr('Lancer la partie')}</button>`:'<small>'+tr('En attente de l’hôte…')+'</small>'}</div>`}
  else{const l=v.last;
   const msg=v.status=='playing'?(mine?'<b>'+tr('À toi de jouer')+'</b>':tr('Tour de {n}',{n:esc(v.players[v.turn].name)})):'';
-  body=`${score}<div class="panel"><div class="table ${mine?'mine':''}">${v.board.map(x=>{const i=nw.nb.indexOf(K(x));return tile(x[0],x[1],i>=0?'drop':'',`style="--r:${jit(x)}deg;--d:${(i*.28).toFixed(2)}s"`)}).join('')||'<small>'+tr('Table vide')+'</small>'}</div>
+  body=`${score}<div class="panel"><div class="table ${mine?'mine':''}">${v.board.map(x=>{const i=nw.nb.indexOf(K(x));return tile(x[0],x[1],i>=0?'drop':'',`style="--r:${jit(x)}deg;--d:${(i*.75).toFixed(2)}s"`)}).join('')||'<small>'+tr('Table vide')+'</small>'}</div>
   <p>${msg} ${v.draw?`<small>· ${tr('pioche : {n}',{n:v.boneyard})}</small>`:''} ${v.ends&&v.status=='playing'?`<small>· ${tr('bouts ouverts : {a} et {b}',{a:'<b>'+v.ends[0]+'</b>',b:'<b>'+v.ends[1]+'</b>'})}</small>`:''}</p>
   <p><small>${v.status=='playing'&&v.me>=0?tr('Ta main : {n} dominos.',{n:v.hand.length})+' ':''}${hint}</small></p>
   <div class="hand">${v.hand.map(x=>{const ok=mine&&v.legal.some(m=>m.a==x[0]&&m.b==x[1]);const s=sel&&sel.a==x[0]&&sel.b==x[1];
-   const i=nw.nh.indexOf(K(x));return tile(x[0],x[1],(ok?'ok ':'')+(s?'sel ':'')+(i>=0?'deal':''),(ok?`onclick="pick(${x[0]},${x[1]})"`:'')+(i>=0?` style="--d:${(i*.07).toFixed(2)}s"`:''))}).join('')}</div>
+   const i=nw.nh.indexOf(K(x));return tile(x[0],x[1],(ok?'ok ':'')+(s?'sel ':'')+(i>=0?'deal':''),(ok?`onclick="pick(${x[0]},${x[1]})"`:'')+(i>=0?` style="--d:${(i*.14).toFixed(2)}s"`:''))}).join('')}</div>
   <div class="row">${sel?`<button onclick="act('play',{a:${sel.a},b:${sel.b},side:'L'})">${tr('Côté gauche ({n})',{n:v.ends[0]})}</button><button onclick="act('play',{a:${sel.a},b:${sel.b},side:'R'})">${tr('Côté droit ({n})',{n:v.ends[1]})}</button>`:''}
   ${v.canDraw?`<button onclick="act('draw')">${tr('Piocher')}</button>`:''}${v.canPass?`<button onclick="act('pass')">${tr('Passer')}</button>`:''}</div>
   <small>${v.log.map(e=>esc(v.players[e.seat].name)+' '+logmsg(e.msg)).join(' · ')}</small></div>`;
