@@ -123,8 +123,10 @@ async function menu(){show('menu');(document.querySelector('input[name=theme][va
  api('my_champs').then(c=>{$('#champ').innerHTML='<option value="">'+tr('Aucun (partie libre)')+'</option>'+c.champs.map(x=>`<option value="${x.id}">${esc(x.gname)} · ${esc(x.name)}</option>`).join('')});
  api('groups_mine').then(g=>{const G=g.groups;
   $('#mygroups').innerHTML=G.map(x=>`<button class="alt" onclick="location.href='groupes.html?g=${x.id}'">🏆 ${esc(x.name)}</button>`).join('')||'<small>'+tr('Aucun groupe pour le moment.')+'</small>';
-  $('#jgroups').innerHTML=G.length?G.map(x=>`<button class="cta" onclick="location.href='groupes.html?g=${x.id}&tab=games&add=1'">📝 ${esc(x.name)}</button>`).join(''):`<button class="cta" onclick="location.href='groupes.html'">${tr('Créer un groupe pour commencer')}</button>`});
+  $('#jgroups').innerHTML=G.filter(x=>x.role=='admin').map(x=>`<button class="cta" onclick="location.href='groupes.html?g=${x.id}&tab=games&add=1'">📝 ${esc(x.name)}</button>`).join('')+`<button class="alt" onclick="newJournal()">➕ ${tr('Nouveau journal')}</button>`});
  const j=await api('mine');$('#mine').innerHTML=j.rooms.map(r=>`<button class="alt" onclick="enter('${r.code}')">${r.code} · ${tr({lobby:'salon',playing:'en cours',round_over:'manche finie',game_over:'terminée'}[r.status]||r.status)}</button>`).join('')||'<small>'+tr('Aucune partie pour le moment.')+'</small>'}
+async function newJournal(){const name=(prompt(tr('Nom du journal'))||'').trim();if(!name)return;
+ try{const g=await api('group_create',{name});await api('champ_create',{id:g.id,name:tr('Saison 1'),target:100});location.href='groupes.html?g='+g.id+'&tab=games&add=1'}catch(e){alert(tr(e.message))}}
 async function solo(){const [mode,bots]=val('sf').split(':');try{const j=await api('create',{solo:1,mode,bots:+bots,draw:!!val('sd'),target:+$('#st').value||100});enter(j.code)}catch(e){alert(tr(e.message))}}
 async function create(){try{const j=await api('create',{mode:val('mode'),max:+val('max'),draw:!!val('draw'),target:+$('#target').value||100,champ:+$('#champ').value||0});enter(j.code)}catch(e){alert(tr(e.message))}}
 async function join(){const c=$('#jc').value.trim().toUpperCase();try{await api('join',{code:c});enter(c)}catch(e){alert(tr(e.message))}}

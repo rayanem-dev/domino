@@ -226,7 +226,7 @@ switch ($act) {
 
   case 'groups_mine':
     $u = needUser();
-    $s = db()->prepare('SELECT g.id,g.name FROM dgroups g JOIN group_members m ON m.group_id=g.id WHERE m.user_id=? ORDER BY g.name');
+    $s = db()->prepare('SELECT g.id,g.name,m.role FROM dgroups g JOIN group_members m ON m.group_id=g.id WHERE m.user_id=? ORDER BY g.name');
     $s->execute([$u['id']]); out(['groups' => $s->fetchAll()]);
 
   case 'my_champs':
