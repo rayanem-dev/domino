@@ -13,8 +13,8 @@ button{cursor:pointer;background:var(--brass);color:#2a1f08;border:0;font-weight
 table{border-collapse:collapse;width:100%}th,td{padding:.4rem .5rem;text-align:left;border-bottom:1px solid #2c5446;white-space:nowrap}th{color:var(--mute);font-weight:500}
 td.n,th.n{text-align:right}tr:first-child td{font-weight:700;color:var(--brass)}.sc{width:70px}
 </style><link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="icon" type="image/svg+xml" href="assets/icone-domino.svg">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2a1a10">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'ancien'}catch(e){document.documentElement.dataset.theme='ancien'}</script>
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#2a1a10">
+<script>try{document.documentElement.dataset.table=localStorage.getItem('theme')||'ancien'}catch(e){document.documentElement.dataset.table='ancien'}</script>
 <script src="assets/i18n.js"></script>
 <link rel="stylesheet" href="assets/theme.css">
 </head><body><main id="app"></main>
@@ -30,6 +30,7 @@ const cur=()=>G.championships.find(c=>c.id==champ);
 
 async function boot(){ if(pub) return refresh();
  const me=(await api('me')).user;
+ if(me&&me.guest){$('#app').innerHTML=`<div class="panel"><h1>🏆 ${tr('Mode démo')}</h1><p>${tr('Réservé aux comptes Google : connecte-toi pour utiliser cette fonction')}</p><a href="index.html"><button class="cta">${tr('Retour au jeu')}</button></a></div>`;return}
  const q=new URLSearchParams(location.search),g=+q.get('g'),jc=(q.get('join')||'').trim().toUpperCase();
  if(jc){if(!me){try{localStorage.setItem('pendingJoin',jc)}catch(e){}
    $('#app').innerHTML=`<div class="panel"><h1>🏆 ${tr('Tu es invité à rejoindre un groupe')}</h1><p>${tr('Connecte-toi : tu entreras directement dans le groupe.')}</p><a href="index.html"><button class="cta">${tr('Se connecter')}</button></a></div>`;return}
@@ -106,4 +107,7 @@ const madd=()=>run(async()=>{await api('match_add',{champ,a1:+$('#a1').value,a2:
 const mdel=id=>confirm(tr('Supprimer cette partie ?'))&&run(async()=>{await api('match_delete',{id});await refresh()});
 boot();
 document.addEventListener('langchange',()=>{G?render():boot()});
-</script></body></html>
+</script><script src="assets/basdepage.js"></script>
+<script src="assets/boutoninstaller.js"></script>
+<script src="assets/pied.js"></script>
+</body></html>

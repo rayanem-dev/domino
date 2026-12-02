@@ -20,8 +20,8 @@ td.n,th.n{text-align:right}tr:first-child td{font-weight:700;color:var(--brass)}
 .t i{border-radius:50%;margin:1px}.t i.on{background:var(--ink)}.t.ok{outline:2px solid var(--brass);transform:translateY(-4px)}.t.sm{transform:scale(.6);margin:-6px}
 .table{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center}
 input[type=range]{width:100%;padding:0}</style>
-<link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="theme-color" content="#2a1a10">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'ancien'}catch(e){document.documentElement.dataset.theme='ancien'}</script>
+<link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#2a1a10">
+<script>try{document.documentElement.dataset.table=localStorage.getItem('theme')||'ancien'}catch(e){document.documentElement.dataset.table='ancien'}</script>
 <script src="assets/i18n.js"></script>
 <script src="assets/board.js"></script>
 <link rel="stylesheet" href="assets/theme.css">
@@ -99,4 +99,7 @@ function delay(){const s=steps[pos];return(s.e<0||s.e>=G.rounds[s.r].ev.length?2
 function tick(){clearTimeout(timer);if(!playing)return;timer=setTimeout(()=>{if(pos>=steps.length-1){stop();upd();return}go(pos+1);tick()},delay())}
 boot();
 document.addEventListener('langchange',()=>{G?(layout(),upd()):boot()});
-</script></body></html>
+</script><script src="assets/basdepage.js"></script>
+<script src="assets/boutoninstaller.js"></script>
+<script src="assets/pied.js"></script>
+</body></html>

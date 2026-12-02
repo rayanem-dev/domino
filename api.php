@@ -29,10 +29,13 @@ function out($d, $c = 200) { http_response_code($c); echo json_encode($d); exit;
 function fail($m, $c = 400) { out(['error' => $m], $c); }
 function me() {
   if (empty($_SESSION['uid'])) return null;
-  $s = db()->prepare('SELECT id,name,avatar FROM users WHERE id=?'); $s->execute([$_SESSION['uid']]);
-  return $s->fetch() ?: null;
+  $s = db()->prepare('SELECT id,name,avatar,provider FROM users WHERE id=?'); $s->execute([$_SESSION['uid']]);
+  $u = $s->fetch(); if (!$u) return null;
+  $u['guest'] = $u['provider'] === 'guest'; unset($u['provider']); return $u;   // invité de la démo : parties contre des bots uniquement
 }
 function needUser() { $u = me(); if (!$u) fail('Non connecté', 401); return $u; }
+// Fonctions réservées aux comptes Google (salles en ligne, groupes, championnats, vocal).
+function needAccount() { $u = needUser(); if (!empty($u['guest'])) fail('Réservé aux comptes Google : connecte-toi pour utiliser cette fonction', 403); return $u; }
 
 // Réutilisable pour Facebook & co : vérifier le jeton côté serveur, puis appeler loginUser().
 function loginUser($prov, $uid, $name, $email, $avatar) {
@@ -68,7 +71,7 @@ function mutate($code, $fn) {
 
 // ---------- Championnats ----------
 function member($gid, $uid) { $s = db()->prepare('SELECT * FROM group_members WHERE group_id=? AND user_id=?'); $s->execute([$gid, $uid]); return $s->fetch(); }
-function needMember($gid) { $u = needUser(); $m = member($gid, $u['id']); if (!$m) fail('Tu ne fais pas partie de ce groupe', 403); return $m; }
+function needMember($gid) { $u = needAccount(); $m = member($gid, $u['id']); if (!$m) fail('Tu ne fais pas partie de ce groupe', 403); return $m; }
 function needAdmin($gid) { $m = needMember($gid); if ($m['role'] !== 'admin') fail("Réservé à l'admin du groupe", 403); return $m; }
 function rnd($n) { $c = ''; for ($k = 0; $k < $n; $k++) $c .= 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[random_int(0, 31)]; return $c; }
 function champ($id) { $s = db()->prepare('SELECT * FROM championships WHERE id=?'); $s->execute([$id]); $c = $s->fetch(); if (!$c) fail('Championnat introuvable', 404); return $c; }
@@ -132,8 +135,15 @@ switch ($act) {
     loginUser('google', $r['sub'], $r['name'] ?? 'Joueur', $r['email'] ?? null, $r['picture'] ?? null);
     out(['ok' => 1]);
 
+  case 'auth_guest': // démo sans compte : un invité temporaire, uniquement des parties contre des bots, aucune donnée réelle
+    $n = db()->query("SELECT COUNT(*) FROM users WHERE provider='guest' AND created_at > NOW() - INTERVAL 1 HOUR")->fetchColumn();
+    if ($n >= 300) fail('Trop de démos en ce moment, réessaie dans un instant', 429);
+    loginUser('guest', bin2hex(random_bytes(8)), 'Invité ' . random_int(1000, 9999), null, null);
+    out(['ok' => 1]);
+
   case 'create':
     $u = needUser(); $pdo = db();
+    if (!empty($u['guest']) && empty($in['solo'])) fail('Réservé aux comptes Google : connecte-toi pour utiliser cette fonction', 403);
     for ($i = 0; $i < 5; $i++) {
       $c = ''; for ($k = 0; $k < 5; $k++) $c .= 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[random_int(0, 31)];
       try {
@@ -178,7 +188,7 @@ switch ($act) {
     out(['version' => (int)$r['version'], 'view' => DominoGame::view($st, $seat)]);
 
   case 'join':
-    $u = needUser();
+    $u = needAccount();
     mutate($code, function (&$st, $r) use ($u) {
       DominoGame::join($st, $u);
       db()->prepare('INSERT IGNORE INTO room_players(room_id,user_id) VALUES(?,?)')->execute([$r['id'], $u['id']]);
@@ -211,7 +221,7 @@ switch ($act) {
 
   // ---------- Groupes & championnats ----------
   case 'group_create':
-    $u = needUser(); $name = trim($in['name'] ?? ''); if ($name === '') fail('Donne un nom au groupe');
+    $u = needAccount(); $name = trim($in['name'] ?? ''); if ($name === '') fail('Donne un nom au groupe');
     $pdo = db();
     $pdo->prepare('INSERT INTO dgroups(name,code,public_token,owner_id) VALUES(?,?,?,?)')->execute([$name, rnd(6), bin2hex(random_bytes(8)), $u['id']]);
     $gid = $pdo->lastInsertId();
@@ -219,18 +229,18 @@ switch ($act) {
     out(['id' => (int)$gid]);
 
   case 'group_join':
-    $u = needUser();
+    $u = needAccount();
     $s = db()->prepare('SELECT id FROM dgroups WHERE code=?'); $s->execute([$code]); $gid = $s->fetchColumn();
     if (!$gid) fail('Groupe introuvable', 404);
     ensureMember($gid, $u); out(['id' => (int)$gid]);
 
   case 'groups_mine':
-    $u = needUser();
+    $u = needUser(); if (!empty($u['guest'])) out(['groups' => []]);
     $s = db()->prepare('SELECT g.id,g.name,m.role FROM dgroups g JOIN group_members m ON m.group_id=g.id WHERE m.user_id=? ORDER BY g.name');
     $s->execute([$u['id']]); out(['groups' => $s->fetchAll()]);
 
   case 'my_champs':
-    $u = needUser();
+    $u = needUser(); if (!empty($u['guest'])) out(['champs' => []]);
     $s = db()->prepare("SELECT c.id,c.name,g.name gname FROM championships c JOIN dgroups g ON g.id=c.group_id JOIN group_members m ON m.group_id=g.id WHERE m.user_id=? AND c.status='open'");
     $s->execute([$u['id']]); out(['champs' => $s->fetchAll()]);
 
@@ -265,7 +275,7 @@ switch ($act) {
     $pdo->prepare('UPDATE group_members SET role=? WHERE id=?')->execute([$role, $mid]); out(['ok' => 1]);
 
   case 'group_delete': // réservé au créateur du journal : supprime groupe, saisons, parties et membres
-    $gid = (int)$in['id']; $u = needUser(); needAdmin($gid); $pdo = db();
+    $gid = (int)$in['id']; $u = needAccount(); needAdmin($gid); $pdo = db();
     $o = $pdo->prepare('SELECT owner_id FROM dgroups WHERE id=?'); $o->execute([$gid]); $own = $o->fetchColumn();
     if ($own !== null && (int)$own !== (int)$u['id']) fail('Seul le créateur du journal peut le supprimer', 403);
     $pdo->beginTransaction();
@@ -282,7 +292,7 @@ switch ($act) {
     db()->prepare('UPDATE dgroups SET code=? WHERE id=?')->execute([$c, $gid]); out(['code' => $c]);
 
   case 'group_invite_email': // envoie le lien par e-mail (10 adresses max par envoi, 30 par jour et par admin)
-    $gid = (int)$in['id']; $m = needAdmin($gid); $u = needUser(); $pdo = db();
+    $gid = (int)$in['id']; $m = needAdmin($gid); $u = needAccount(); $pdo = db();
     $mails = array_values(array_unique(array_filter(array_map('trim', (array)($in['emails'] ?? [])), fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL))));
     if (!$mails) fail('Adresse e-mail invalide');
     if (count($mails) > 10) fail('10 adresses maximum par envoi');
@@ -393,7 +403,7 @@ switch ($act) {
 
   // ---------- Vocal (signalisation WebRTC) : réservé aux joueurs de la salle ----------
   case 'voice_join': case 'voice_poll': case 'voice_signal': case 'voice_leave':
-    $u = needUser(); $pdo = db(); $uid = (int)$u['id'];
+    $u = needAccount(); $pdo = db(); $uid = (int)$u['id'];
     $q = $pdo->prepare('SELECT state FROM rooms WHERE code=?'); $q->execute([$code]); $r = $q->fetch();
     if (!$r) fail('Salle introuvable', 404);
     $st = json_decode($r['state'], true);

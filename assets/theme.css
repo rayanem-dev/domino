@@ -1,4 +1,4 @@
-/* Thème « bois sculpté » (défaut) et « ivoire classique » : html[data-theme] */
+/* Thème « bois sculpté » (défaut) et « ivoire classique » : html[data-table] */
 :root{--felt:#2a1b11;--felt2:#140c07;--brass:#d3a24f;--txt:#f1e6d0;--mute:#b9a98f;--line:#6b4a2b}
 body{background:linear-gradient(rgba(14,8,4,.74),rgba(14,8,4,.9)),url(fond.jpg) center/cover fixed #140c07;color:var(--txt)}
 h1,h2{color:#f6e7c4;text-shadow:0 1px 0 #000a}a{color:var(--brass)}
@@ -20,11 +20,11 @@ th,td{border-bottom-color:#4a3320}
 .t i.on{background:radial-gradient(circle at 35% 30%,#4a2e18,#120804);box-shadow:inset 0 1px 2px #000,0 1px 0 #ffffff40}
 .t.ok{outline-color:#f0c878;box-shadow:0 0 12px #f0c87899,0 5px 8px #000a}
 /* Variante classique : ivoire sur feutre vert */
-html[data-theme=classic] .table{background:radial-gradient(#1b4e3d,#0e2a21);box-shadow:inset 0 0 0 3px #c9964a55,inset 0 0 50px #0009,0 12px 30px #000b}
-html[data-theme=classic] .t{background:#f3ecd9;border:1px solid #bfb598;box-shadow:0 2px 0 #00000055,0 4px 6px #0007}
-html[data-theme=classic] .t:not(.v) .h:first-child{border-right:1px solid #bfb598}
-html[data-theme=classic] .t.v .h:first-child{border-bottom:1px solid #bfb598}
-html[data-theme=classic] .t i.on{background:#1b1b1b;box-shadow:none}
+html[data-table=classic] .table{background:radial-gradient(#1b4e3d,#0e2a21);box-shadow:inset 0 0 0 3px #c9964a55,inset 0 0 50px #0009,0 12px 30px #000b}
+html[data-table=classic] .t{background:#f3ecd9;border:1px solid #bfb598;box-shadow:0 2px 0 #00000055,0 4px 6px #0007}
+html[data-table=classic] .t:not(.v) .h:first-child{border-right:1px solid #bfb598}
+html[data-table=classic] .t.v .h:first-child{border-bottom:1px solid #bfb598}
+html[data-table=classic] .t i.on{background:#1b1b1b;box-shadow:none}
 
 /* ====== Table carrée en bois ancien, mouvements et ambiance ====== */
 .table{width:min(100%,760px,70vh);min-width:min(100%,360px);aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;border-radius:12px;padding:1.8rem;position:relative;overflow:hidden;
@@ -36,7 +36,7 @@ html[data-theme=classic] .t i.on{background:#1b1b1b;box-shadow:none}
 .bd{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center}
 .bdi{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0;transition:transform 1.4s cubic-bezier(.3,.6,.3,1)}
 .bdi .t{position:absolute;margin:0}
-html[data-theme=classic] .table{border-color:#4a2e17;background:radial-gradient(#1b4e3d,#0e2a21)}
+html[data-table=classic] .table{border-color:#4a2e17;background:radial-gradient(#1b4e3d,#0e2a21)}
 /* poussière dorée qui flotte au-dessus du bois */
 .table::before,.table::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
  background-image:radial-gradient(circle,#f0c878aa 0 1.5px,#0000 2.5px),radial-gradient(circle,#fff3c988 0 1px,#0000 2px);
@@ -91,3 +91,30 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .table .t.nudge{animation:nudge .9s ease-out var(--d,0s) backwards}
 @keyframes nudge{0%{transform:rotate(var(--r,0deg))}30%{transform:translateY(4px) rotate(calc(var(--r,0deg) + .8deg)) scale(.985)}100%{transform:rotate(var(--r,0deg))}}
 @media(prefers-reduced-motion:reduce){.table .t.nudge{animation:none!important}}
+
+/* ====== Mode clair (bascule soleil / lune de basdepage : html[data-theme=light]) ====== */
+html[data-theme=light]{--felt:#f4e9d2;--felt2:#fff6e4;--txt:#2a1b11;--mute:#6f5a3f;--line:#c9a46a}
+html[data-theme=light] body{background:linear-gradient(rgba(248,241,226,.93),rgba(240,229,205,.97)),url(fond.jpg) center/cover fixed #f3ead6;color:var(--txt)}
+html[data-theme=light] h1,html[data-theme=light] h2,html[data-theme=light] h3,html[data-theme=light] .sec{color:#4a2c12;text-shadow:none}
+html[data-theme=light] a{color:#8a5a1a}
+html[data-theme=light] .panel,html[data-theme=light] .card{background:linear-gradient(160deg,#fffaf0f2,#f6ebd4f2);border-color:#c9964a99;box-shadow:0 8px 22px #7a5a2a33}
+html[data-theme=light] .card.feat,html[data-theme=light] .card.comp{border-color:#b98a3e;box-shadow:0 8px 22px #7a5a2a40,0 0 0 1px #b98a3e66}
+html[data-theme=light] .pl{background:#fff6e4;color:var(--txt)}
+html[data-theme=light] small,html[data-theme=light] .sub,html[data-theme=light] .lbl{color:var(--mute)}
+html[data-theme=light] select,html[data-theme=light] input{background:#fffaf0;border-color:var(--line);color:var(--txt)}
+html[data-theme=light] button.alt{background:#fff6e4;color:var(--txt);border-color:var(--line)}
+html[data-theme=light] .chips span{background:#fff6e4cc;border-color:var(--line);color:var(--txt)}
+html[data-theme=light] .chips input:checked+span{background:#d3a24f;border-color:#b98a3e;color:#2a1808}
+html[data-theme=light] th,html[data-theme=light] td{border-bottom-color:#d9c39a;color:var(--txt)}
+html[data-theme=light] th{color:var(--mute)}
+html[data-theme=light] .code{color:#8a5a1a}
+html[data-theme=light] .hand .t.ok:hover{box-shadow:0 0 22px #b98a3e,0 12px 14px #7a5a2a66}
+html[data-theme=light] #ibar{background:#fff6e4ee;border-color:#c9964a99}
+html[data-theme=light] #ibar button{color:var(--txt)}
+html[data-theme=light] #ibar #ihelp{background:#d3a24f;color:#2a1808}
+html[data-theme=light] #fxbar button{background:#fff6e4ee;color:var(--txt)}
+html[data-theme=light] dialog#help{background:#fffaf0;color:var(--txt);border-color:#c9964a99}
+html[data-theme=light] #help h3{color:#8a5a1a}
+html[data-theme=light] body::before{opacity:.25}
+html[data-theme=light] .table .t{box-shadow:inset 0 1px 0 #ffffff33,inset 0 -2px 3px #0007,0 3px 0 #1a0d05,0 5px 8px #000a}
+html[data-theme=light] .chatlog{background:#fff6e4}

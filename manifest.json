@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Domino الدومينو",
+  "short_name": "Domino",
+  "description": "Domino multijoueur : parties en ligne, équipes 2 contre 2, bots, championnats et replays. Gratuit.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#140c07",
+  "theme_color": "#2a1a10",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

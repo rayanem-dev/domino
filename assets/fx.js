@@ -44,7 +44,7 @@
   F.round = () => play(t => [440, 554, 659].forEach((f, i) => tone(t + i * .09, f, .35, 'triangle', .22)));
 
   // ---- Ambiance : thème « ancien » = oud lent en maqam hijaz sur bourdon ; thème « classic » = piano doux et calme ----
-  const theme = () => document.documentElement.dataset.theme === 'classic' ? 'classic' : 'ancien';
+  const theme = () => document.documentElement.dataset.table === 'classic' ? 'classic' : 'ancien';
   let reverb;
   function rev() {
     if (reverb) return reverb;
@@ -130,7 +130,7 @@
     setTimeout(() => { a.nodes.forEach(o => { try { o.stop() } catch (e) {} }); a.bus.disconnect() }, 1200) }
   // changement de thème en cours de partie : la musique s'adapte
   new MutationObserver(() => { if (amb && amb.style !== theme()) { stopMusic(); setTimeout(() => F.music && F.on && startMusic(), 1300) } })
-    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-table'] });
 
   // Confettis dorés (victoire)
   F.confetti = () => {
@@ -168,7 +168,7 @@
     const upd = () => { const s = b.children[0], m = b.children[1]; s.textContent = F.on ? '🔊' : '🔇'; m.textContent = F.music ? '🎵' : '🎶'; m.style.opacity = F.music ? 1 : .55; s.title = t('Son'); m.title = t('Musique d’ambiance'); const th = b.children[2]; th.textContent = '🎨'; th.title = t('Changer de thème') };
     b.children[0].onclick = () => { F.on = !F.on; SET('fx_sound', F.on ? 1 : 0); if (!F.on) stopMusic(); else if (F.music) startMusic(); upd(); if (F.on) F.pick() };
     b.children[1].onclick = () => { F.music = !F.music; SET('fx_music', F.music ? 1 : 0); ac(); if (F.music && F.on) startMusic(); else stopMusic(); upd() };
-    b.children[2].onclick = () => { const nt = theme() === 'classic' ? 'ancien' : 'classic'; if (window.setTheme) window.setTheme(nt); else document.documentElement.dataset.theme = nt;
+    b.children[2].onclick = () => { const nt = theme() === 'classic' ? 'ancien' : 'classic'; if (window.setTheme) window.setTheme(nt); else document.documentElement.dataset.table = nt;
       const r = document.querySelector('input[name=theme][value=' + nt + ']'); if (r) r.checked = true; F.pick() };
     upd(); window.addEventListener('langchange', upd);
   }
