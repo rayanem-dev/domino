@@ -23,6 +23,7 @@ input[type=range]{width:100%;padding:0}</style>
 <link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="theme-color" content="#2a1a10">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'ancien'}catch(e){document.documentElement.dataset.theme='ancien'}</script>
 <script src="assets/i18n.js"></script>
+<script src="assets/board.js"></script>
 <link rel="stylesheet" href="assets/theme.css">
 </head><body><main id="app"></main>
 <script>
@@ -33,6 +34,7 @@ async function api(a,d={}){const r=await fetch('api.php',{method:'POST',headers:
 const run=async f=>{try{await f()}catch(e){alert(tr(e.message))}};
 const PIP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
 const half=n=>'<div class="h">'+[...Array(9).keys()].map(i=>`<i class="${PIP[n].includes(i)?'on':''}"></i>`).join('')+'</div>';
+const K=x=>x[0]<x[1]?x[0]+'-'+x[1]:x[1]+'-'+x[0];
 const tile=(a,b,c='')=>`<div class="t ${a==b?'v':''} ${c}">${half(a)}${half(b)}</div>`;
 const SPEEDS=[0.5,1,2,4,8,16];
 let G=null,steps=[],starts=[],pos=0,speed=1,playing=false,timer=null,hands=true;
@@ -77,7 +79,7 @@ function viewHTML(){const s=steps[pos],R=G.rounds[s.r],st=stateAt(s),t=team(),n=
  const sc=t?`${tr('Équipe A')} <b>${st.sc[0]}</b> · ${tr('Équipe B')} <b>${st.sc[1]}</b>`:G.players.map((p,i)=>`${esc(p.name)} <b>${st.sc[i]}</b>`).join(' · ');
  const hh=G.players.map((p,i)=>`<div class="row"><b${i==actor?' style="color:var(--brass)"':''}>${esc(p.name)}</b>${t?`<small>${tr(i%2?'Équipe B':'Équipe A')}</small>`:''}${hands?st.hands[i].map(x=>tile(x[0],x[1],'sm')).join(''):`<small>${tr('{n} dominos',{n:st.hands[i].length})}</small>`}</div>`).join('');
  return `<div class="panel"><p><small>${tr('Manche {a}/{b}',{a:s.r+1,b:G.rounds.length})}${G.draw?' · '+tr('pioche : {n}',{n:Math.max(0,28-7*n-st.draws)}):''}</small> · ${sc}</p>
- <div class="table">${st.board.map((x,i)=>tile(x[0],x[1],i==st.last?'ok':'')).join('')||'<small>'+tr('Table vide')+'</small>'}</div>
+ <div class="table">${boardHtml(st.board,(f=>f?K([f[2],f[3]]):null)(G.rounds[s.r].ev.find(e=>e[0]=='p')),K,[],0,st.last>=0?K(st.board[st.last]):null)}</div>
  <p><b>${evt}</b></p>${hh}</div>`}
 
 function layout(){$('#app').innerHTML=`<div class="panel"><h1>${tr('Partie du {d}',{d:fdate(G.ended_at)})}</h1><div class="row"><button class="alt" onclick="list()">${tr('Retour à l’historique')}</button><a href="index.html">${tr('Retour au jeu')}</a></div></div>
@@ -87,7 +89,7 @@ function layout(){$('#app').innerHTML=`<div class="panel"><h1>${tr('Partie du {d
  <button id="pp" onclick="toggle()"></button><button class="alt" onclick="go(pos+1)">▶</button><button class="alt" onclick="rnd(1)" title="${tr('Manche suivante')}">⏭</button></div>
  <div class="row"><small>${tr('Vitesse')}</small>${SPEEDS.map(v=>`<button class="spd" data-s="${v}" onclick="setSpeed(${v})">x${v}</button>`).join('')}
  <label><input type="checkbox" ${hands?'checked':''} onchange="hands=this.checked;upd()"> ${tr('Voir les mains')}</label></div></div>`}
-function upd(){$('#view').innerHTML=viewHTML();$('#sl').value=pos;$('#pp').textContent=(playing?'⏸ '+tr('Pause'):'▶ '+tr('Lecture'));
+function upd(){$('#view').innerHTML=viewHTML();fitBoard();$('#sl').value=pos;$('#pp').textContent=(playing?'⏸ '+tr('Pause'):'▶ '+tr('Lecture'));
  document.querySelectorAll('.spd').forEach(b=>b.className='spd '+(+b.dataset.s==speed?'':'alt'))}
 function go(i){pos=Math.max(0,Math.min(steps.length-1,i));upd()}
 function rnd(d){go(starts[Math.max(0,Math.min(G.rounds.length-1,steps[pos].r+d))])}

@@ -19,14 +19,14 @@
   ['pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { if (ac() && F.on && F.music && !amb) startMusic() }, { passive: true }));
 
   function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
-  function noise(t, dur, type, f0, f1, peak, q) {
+  function noise(t, dur, type, f0, f1, peak, q, dest) {
     const s = ctx.createBufferSource(); s.buffer = noiseBuf;
     const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = ctx.createGain(); env(g, t, .004, peak, dur); s.connect(f); f.connect(g); g.connect(master); s.start(t, Math.random() * .2); s.stop(t + dur + .05);
+    const g = ctx.createGain(); env(g, t, .004, peak, dur); s.connect(f); f.connect(g); g.connect(dest || master); s.start(t, Math.random() * .2); s.stop(t + dur + .05);
   }
-  function tone(t, freq, dur, type, peak, f1) {
+  function tone(t, freq, dur, type, peak, f1, dest) {
     const o = ctx.createOscillator(); o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    const g = ctx.createGain(); env(g, t, .006, peak, dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+    const g = ctx.createGain(); env(g, t, .006, peak, dur); o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + dur + .05);
   }
   const play = fn => { if (!F.on || !ac()) return; try { fn(ctx.currentTime) } catch (e) {} };
 
@@ -77,13 +77,41 @@
     const later = (fn, ms) => { const t = setTimeout(() => amb === a && fn(), ms); a.timers.push(t) };
     const osc = (f, type, vol) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; const g = ctx.createGain(); g.gain.value = vol; o.connect(g); g.connect(bus); o.start(); a.nodes.push(o); return g };
     if (style === 'ancien') {
-      osc(73.42, 'sine', .07); osc(110, 'sine', .035);                 // bourdon ré + quinte, très bas
-      const pluck = (f, t, vol) => { const s = ctx.createBufferSource(); s.buffer = ks(f, 3, .9965);
-        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1700; const g = ctx.createGain(); g.gain.value = vol; s.connect(lp); lp.connect(g); g.connect(bus); s.start(t) };
-      const phrase = () => { const ph = OUD[(Math.random() * OUD.length) | 0], beat = .75; let t = ctx.currentTime + .1;
-        ph.forEach(([n, d]) => { pluck(N[n] || 261.63, t, .55); t += d * beat }); pluck(N.D3, ctx.currentTime + .1, .35);
-        later(phrase, (t - ctx.currentTime) * 1000 + 3500 + Math.random() * 4500) };
-      later(phrase, 1500);
+      // Pièce en ré hijaz : A (thème) – A' (variation + darbouka) – B (registre aigu, ney) – retour de A. Croche = 0,36 s.
+      const E = .36, hz = Object.assign({ Eb5: 622.25, F5: 698.46, Fs5: 739.99, G3: 196, Bb3: 233.08, C4: 261.63 }, N);
+      const A1 = [['A4', 4], ['Bb4', 2], ['A4', 2], ['G4', 4], ['Fs4', 4], ['G4', 2], ['A4', 2], ['G4', 2], ['Fs4', 2], ['Eb4', 4], ['D4', 4],
+        ['Eb4', 2], ['Fs4', 2], ['G4', 4], ['A4', 4], ['Bb4', 4], ['A4', 2], ['G4', 2], ['Fs4', 4], ['Eb4', 4], ['D4', 8]];
+      const A2 = [['D4', 4], ['Eb4', 2], ['Fs4', 2], ['G4', 4], ['A4', 4], ['Bb4', 4], ['C5', 2], ['Bb4', 2], ['A4', 4], ['G4', 4],
+        ['Fs4', 2], ['G4', 2], ['A4', 4], ['Bb4', 4], ['A4', 4], ['G4', 4], ['Fs4', 4], ['Eb4', 4], ['D4', 8]];
+      const B = [['D5', 6], ['C5', 2], ['Bb4', 4], ['A4', 4], ['Bb4', 2], ['C5', 2], ['D5', 4], ['Eb5', 4], ['D5', 4],
+        ['C5', 2], ['Bb4', 2], ['A4', 4], ['G4', 2], ['Fs4', 2], ['Eb4', 4], ['Fs4', 4], ['G4', 4], ['A4', 6], ['G4', 2], ['A4', 4], ['Fs4', 2], ['Eb4', 2], ['D4', 8]];
+      const bus2 = bus, tt = () => ctx.currentTime;
+      osc(73.42, 'sine', .07); osc(110, 'sine', .04); osc(146.83, 'sine', .015);                // bourdon ré · la · ré
+      const pluck = (f, t, vol, dur) => { const s = ctx.createBufferSource(); s.buffer = ks(f, dur || 2.4, .9965);
+        const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2100; const g = ctx.createGain(); g.gain.value = vol; s.connect(lp); lp.connect(g); g.connect(bus2); s.start(t) };
+      const degUp = n => ({ D4: 'Eb4', Eb4: 'Fs4', Fs4: 'G4', G4: 'A4', A4: 'Bb4', Bb4: 'C5', C5: 'D5', D5: 'Eb5' })[n];
+      const oud = (seq, t0) => { let t = t0; seq.forEach(([n, u], i) => { const f = hz[n]; if (!f) return;
+          if (i % 5 === 2 && degUp(n) && hz[degUp(n)]) pluck(hz[degUp(n)], t - .09, .22, 1);        // appoggiature
+          pluck(f, t, .55); if (u >= 4) { pluck(f, t + u * E * .5, .26); if (u >= 8) pluck(f, t + u * E * .75, .2) }   // trémolo sur les notes longues
+          t += u * E }); return t };
+      const ney = (seq, t0) => { let t = t0; seq.forEach(([n, u], i) => { const f = hz[n] * 1, d = u * E; if (f) {
+          const o = ctx.createOscillator(), v = ctx.createOscillator(), vg = ctx.createGain(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+          o.type = 'sine'; o.frequency.value = f; v.frequency.value = 5.2; vg.gain.value = f * .006; v.connect(vg); vg.connect(o.frequency);
+          lp.type = 'lowpass'; lp.frequency.value = 2600; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.11, t + .12); g.gain.setValueAtTime(.11, t + Math.max(.13, d - .2)); g.gain.exponentialRampToValueAtTime(.0001, t + d + .15);
+          o.connect(lp); lp.connect(g); g.connect(bus2); o.start(t); v.start(t); o.stop(t + d + .3); v.stop(t + d + .3);
+          const sb = ctx.createBufferSource(); sb.buffer = noiseBuf; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = 3;
+          const ng = ctx.createGain(); ng.gain.setValueAtTime(.0001, t); ng.gain.exponentialRampToValueAtTime(.025, t + .1); ng.gain.exponentialRampToValueAtTime(.0001, t + d + .1); sb.connect(bp); bp.connect(ng); ng.connect(bus2); sb.start(t); sb.stop(t + d + .2) }
+          t += d }); return t };
+      // darbouka très douce : maqsum (dum . tak . dum . tak .) sur 8 croches
+      const drum = (t0, bars) => { for (let k = 0; k < bars; k++) { const t = t0 + k * 8 * E;
+        [[0, 'd'], [2, 't'], [3, 't'], [4, 'd'], [6, 't']].forEach(([u, c]) => { const tm = t + u * E;
+          if (c === 'd') { tone(tm, 95, .18, 'sine', .35, 55, bus2); noise(tm, .05, 'lowpass', 600, 300, .12, 1, bus2) } else noise(tm, .04, 'bandpass', 3600, 2400, .12, 2, bus2) }) } };
+      const piece = () => { let t = tt() + .3;
+        const endA = oud(A1, t); const endA2 = oud(A2, endA + E * 2); drum(endA + E * 2, 5);
+        const endB = oud(B, endA2 + E * 2); ney(B, endA2 + E * 2); drum(endA2 + E * 2, 6);
+        const endR = oud(A1, endB + E * 2); pluck(hz.D3, endR, .4, 3);
+        later(piece, (endR - tt()) * 1000 + 5000 + Math.random() * 4000) };
+      later(piece, 800);
     } else {
       const chords = [['C3', 'E3', 'G3', 'B3'], ['A3', 'C4', 'E3', 'G3'], ['F3', 'A3', 'C4', 'E3'], ['G3', 'B3', 'D4', 'E3']]; let ci = 0;
       const pad = () => { const t = ctx.currentTime, ch = chords[ci++ % 4];
@@ -122,7 +150,7 @@
     const n = v.board.length - pv.board.length, newRound = v.round !== pv.round && v.status === 'playing';
     let delay = 0;
     if (newRound) { F.deal(); delay = 1500 }
-    else if (n > 0) { for (let i = 0; i < n; i++) setTimeout(() => F.place(.8 + Math.random() * .3), i * 750 + 940); delay = (n - 1) * 750 + 940 + 250 }
+    else if (n > 0) { for (let i = 0; i < n; i++) setTimeout(() => F.place(.8 + Math.random() * .3), i * 1200 + 940); delay = (n - 1) * 1200 + 940 + 250 }
     else if (v.status === 'playing' && v.boneyard < pv.boneyard) F.slide();
     else if (v.status === 'playing' && v.turn !== pv.turn && v.board.length === pv.board.length && v.boneyard === pv.boneyard && v.round === pv.round) F.knock();
     const over = v.status !== pv.status && (v.status === 'round_over' || v.status === 'game_over');

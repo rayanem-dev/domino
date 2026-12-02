@@ -29,6 +29,7 @@ body{background:radial-gradient(1100px 520px at 50% -10%,#1f5a46,var(--felt2) 70
 .tiles{display:flex;gap:8px;align-items:center}.tiles .t{transform:rotate(-8deg)}.tiles .t:nth-child(2){transform:rotate(5deg) translateY(5px)}.tiles .t:nth-child(3){transform:rotate(-3deg)}
 .hero{display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;margin:.6rem 0 1.4rem}.hero h1{font-size:2.4rem;margin:0;letter-spacing:.02em}
 .hero p{margin:.2rem 0 0;color:var(--mute)}
+.pair{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}.sec{grid-column:1/-1;margin:.6rem 0 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:1rem;margin-bottom:1rem}
 .card{background:linear-gradient(160deg,#1b4e3d,var(--felt));border:1px solid #2f6552;border-radius:18px;padding:1.2rem 1.3rem;box-shadow:0 10px 28px #0007}
 .card.feat{border-color:var(--brass);box-shadow:0 10px 28px #0007,0 0 0 1px #d6a84a44}.card.wide{grid-column:1/-1}
@@ -48,6 +49,7 @@ body{background:radial-gradient(1100px 520px at 50% -10%,#1f5a46,var(--felt2) 70
 <script src="assets/i18n.js"></script>
 <script src="assets/voice.js"></script>
 <script src="assets/fx.js"></script>
+<script src="assets/board.js"></script>
 <link rel="stylesheet" href="assets/theme.css">
 </head><body><main>
 <section id="login" class="panel hide"><div class="tiles" id="ltiles"></div><h1>Domino <span class="ar">الدومينو</span></h1><p>Connecte-toi pour jouer avec tes amis ou contre les bots.</p>
@@ -58,6 +60,13 @@ body{background:radial-gradient(1100px 520px at 50% -10%,#1f5a46,var(--felt2) 70
 <p>Salut <b id="uname"></b> · <a href="groupes.html" style="color:var(--brass)">Groupes et championnats</a> · <button class="link" onclick="logout()">Se déconnecter</button></p>
 <div class="chips" style="margin-top:.7rem" onchange="setTheme(val('theme'))"><label><input type="radio" name="theme" value="ancien"><span>Bois sculpté</span></label><label><input type="radio" name="theme" value="classic"><span>Ivoire classique</span></label></div></div></header>
 <div class="grid">
+<div class="pair">
+<article class="card comp"><div class="big">🏆</div><div><h2>Championnats et groupes</h2><p class="sub">Classements, duos, saisons : suis tes statistiques avec tes amis, même sans jouer ici.</p>
+<div id="mygroups" class="chips"></div><button class="cta" onclick="location.href='groupes.html'">Ouvrir mes groupes</button></div></article>
+<article class="card comp"><div class="big">📝</div><div><h2>Journal des scores</h2><p class="sub">Tu joues ailleurs ? Note le score d’une partie : le classement et les statistiques se mettent à jour tout seuls.</p>
+<div id="jgroups" class="chips"></div></div></article>
+</div>
+<h2 class="sec">🎮 <span>Jouer</span></h2>
 <article class="card feat"><h2>Jouer contre des bots</h2><p class="sub">Une partie tout de suite, sans attendre personne.</p>
 <span class="lbl">Format</span><div class="chips">
 <label><input type="radio" name="sf" value="ind:1" checked><span>Toi contre 1 bot</span></label>
@@ -112,6 +121,9 @@ async function logout(){await api('logout');me=null;login()}
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}}
 async function menu(){show('menu');(document.querySelector('input[name=theme][value='+document.documentElement.dataset.theme+']')||{}).checked=true;$('#logo').innerHTML=tile(6,6)+tile(5,3)+tile(0,4);$('#uname').textContent=me.name;
  api('my_champs').then(c=>{$('#champ').innerHTML='<option value="">'+tr('Aucun (partie libre)')+'</option>'+c.champs.map(x=>`<option value="${x.id}">${esc(x.gname)} · ${esc(x.name)}</option>`).join('')});
+ api('groups_mine').then(g=>{const G=g.groups;
+  $('#mygroups').innerHTML=G.map(x=>`<button class="alt" onclick="location.href='groupes.html?g=${x.id}'">🏆 ${esc(x.name)}</button>`).join('')||'<small>'+tr('Aucun groupe pour le moment.')+'</small>';
+  $('#jgroups').innerHTML=G.length?G.map(x=>`<button class="cta" onclick="location.href='groupes.html?g=${x.id}&tab=games&add=1'">📝 ${esc(x.name)}</button>`).join(''):`<button class="cta" onclick="location.href='groupes.html'">${tr('Créer un groupe pour commencer')}</button>`});
  const j=await api('mine');$('#mine').innerHTML=j.rooms.map(r=>`<button class="alt" onclick="enter('${r.code}')">${r.code} · ${tr({lobby:'salon',playing:'en cours',round_over:'manche finie',game_over:'terminée'}[r.status]||r.status)}</button>`).join('')||'<small>'+tr('Aucune partie pour le moment.')+'</small>'}
 async function solo(){const [mode,bots]=val('sf').split(':');try{const j=await api('create',{solo:1,mode,bots:+bots,draw:!!val('sd'),target:+$('#st').value||100});enter(j.code)}catch(e){alert(tr(e.message))}}
 async function create(){try{const j=await api('create',{mode:val('mode'),max:+val('max'),draw:!!val('draw'),target:+$('#target').value||100,champ:+$('#champ').value||0});enter(j.code)}catch(e){alert(tr(e.message))}}
@@ -121,7 +133,7 @@ async function poll(){clearTimeout(timer);
  try{const j=await api('state',{code,v:ver});if(!j.unchanged){const pv=cur;ver=j.version;cur=j.view;if(pv)window.FX.events(pv,cur);draw()}}catch(e){if(e.status==404){alert(tr(e.message));return menu()}}
  timer=setTimeout(poll,1500)}
 async function act(a,d={}){try{await api(a,{code,...d});sel=null;poll()}catch(e){alert(tr(e.message))}}
-function pick(a,b){const ms=cur.legal.filter(m=>m.a==a&&m.b==b);if(!ms.length)return;window.FX.pick();
+function pick(a,b){if(Date.now()<animEnd)return;const ms=cur.legal.filter(m=>m.a==a&&m.b==b);if(!ms.length)return;window.FX.pick();
  if(ms.length==1||!cur.board.length)return act('play',{a,b,side:ms[0].side});sel={a,b};draw()}
 
 const QUICK=['Bonne partie !','Bien joué !','Dépêche-toi 😄','Bonne chance !','Oups…','Quelle chance !','Revanche ?','Merci !','Je passe…','Attention, je vais finir !','😂','👏'];
@@ -136,9 +148,13 @@ const logmsg=m=>m.slice(0,2)=='p:'?tr('a posé')+' '+m.slice(2):m=='d'?tr('a pio
 let seen={room:null,round:null,b:new Set(),h:new Set()};
 const K=x=>x[0]<x[1]?x[0]+'-'+x[1]:x[1]+'-'+x[0];
 function trackNew(v){const quiet=seen.room!==code;if(quiet||seen.round!==v.round)seen={room:code,round:v.round,b:new Set(),h:new Set()};
- const nb=[],nh=[];v.board.forEach(x=>{const k=K(x);if(!seen.b.has(k)){seen.b.add(k);if(!quiet)nb.push(k)}});v.hand.forEach(x=>{const k=K(x);if(!seen.h.has(k)){seen.h.add(k);if(!quiet)nh.push(k)}});return{nb,nh}}
+ const nb=[],nh=[];v.board.forEach(x=>{const k=K(x);if(!seen.b.has(k)){seen.b.add(k);if(!quiet)nb.push(k)}});v.hand.forEach(x=>{const k=K(x);if(!seen.h.has(k)){seen.h.add(k);if(!quiet)nh.push(k)}});
+ const li=k=>v.log.findIndex(e=>e.msg=='p:'+k);nb.sort((a,b)=>li(a)-li(b));
+ if(nb.length)animEnd=Date.now()+(nb.length-1)*STEP*1000+1300;return{nb,nh}}
+let animEnd=0,animTimer;const STEP=1.2;
 const jit=x=>((x[0]*13+x[1]*7)%9-4)*.35;
-function draw(){const v=cur,nw=trackNew(v),t=v.mode=='team',host=v.players[0].uid==me.id,mine=v.me>=0&&v.turn==v.me&&v.status=='playing';
+function draw(){const v=cur,nw=trackNew(v),t=v.mode=='team',host=v.players[0].uid==me.id,busy=Date.now()<animEnd,mine=v.me>=0&&v.turn==v.me&&v.status=='playing'&&!busy;
+ if(busy){clearTimeout(animTimer);animTimer=setTimeout(()=>{if(cur===v)draw()},animEnd-Date.now()+60)}
  const tn=i=>t?tr(i?'Équipe B':'Équipe A'):v.players[i].name;
  const pls=v.players.map((p,i)=>`<div class="pl ${v.status=='playing'&&v.turn==i?'turn':''}"><b>${esc(p.name)}${i==v.me?' '+tr('(moi)'):''}</b>
   ${t?`<small>${tr(i%2?'Équipe B':'Équipe A')}</small>`:''}${v.status=='lobby'?'':`<small>${tr('{n} dominos',{n:v.counts[i]})}${t?'':' · '+tr('{n} pts',{n:v.scores[i]})}</small>`}</div>`).join('');
@@ -150,7 +166,7 @@ function draw(){const v=cur,nw=trackNew(v),t=v.mode=='team',host=v.players[0].ui
   ${host?`<button onclick="act('start')" ${(t?v.players.length<4:v.players.length<2)?'disabled':''}>${tr('Lancer la partie')}</button>`:'<small>'+tr('En attente de l’hôte…')+'</small>'}</div>`}
  else{const l=v.last;
   const msg=v.status=='playing'?(mine?'<b>'+tr('À toi de jouer')+'</b>':tr('Tour de {n}',{n:esc(v.players[v.turn].name)})):'';
-  body=`${score}<div class="panel"><div class="table ${mine?'mine':''}">${v.board.map(x=>{const i=nw.nb.indexOf(K(x));return tile(x[0],x[1],i>=0?'drop':'',`style="--r:${jit(x)}deg;--d:${(i*.75).toFixed(2)}s"`)}).join('')||'<small>'+tr('Table vide')+'</small>'}</div>
+  body=`${score}<div class="panel"><div class="table ${mine?'mine':''}">${boardHtml(v.board,v.seed?K(v.seed):null,K,nw.nb,STEP)}</div>
   <p>${msg} ${v.draw?`<small>· ${tr('pioche : {n}',{n:v.boneyard})}</small>`:''} ${v.ends&&v.status=='playing'?`<small>· ${tr('bouts ouverts : {a} et {b}',{a:'<b>'+v.ends[0]+'</b>',b:'<b>'+v.ends[1]+'</b>'})}</small>`:''}</p>
   <p><small>${v.status=='playing'&&v.me>=0?tr('Ta main : {n} dominos.',{n:v.hand.length})+' ':''}${hint}</small></p>
   <div class="hand">${v.hand.map(x=>{const ok=mine&&v.legal.some(m=>m.a==x[0]&&m.b==x[1]);const s=sel&&sel.a==x[0]&&sel.b==x[1];
@@ -164,7 +180,7 @@ function draw(){const v=cur,nw=trackNew(v),t=v.mode=='team',host=v.players[0].ui
    ${v.status=='round_over'&&v.me>=0?`<button onclick="act('next')">${tr('Manche suivante')}</button>`:''}
    ${v.status=='game_over'&&v.champ?(host?`<p><small>${v.published===true?tr('Résultat publié : visible par le public.'):v.published===false?tr('Résultat non publié : reste privé.'):tr('Publier le résultat pour le public ?')}</small></p><div class="row">${v.published!==true?`<button onclick="act('publish',{publish:true})">${tr('Publier le résultat')}</button>`:''}${v.published!==false?`<button class="alt" onclick="act('publish',{publish:false})">${tr(v.published===true?'Retirer la publication':'Ne pas publier')}</button>`:''}</div>`:`<p><small>${v.published===true?tr('Résultat publié : visible par le public.'):tr('Le créateur décide de publier le résultat.')}</small></p>`):''}
    ${v.status=='game_over'&&v.hid?`<a href="historique.html?id=${v.hid}"><button>${tr('Revoir la partie')}</button></a>`:''}</div>`}}
- $('#room').innerHTML=`<div class="row"><h1 style="margin:0">${tr('Salle')} ${code}</h1><button class="alt" onclick="menu()">${tr('Menu')}</button>${host?`<button class="alt" onclick="closeRoom()">${tr('Clôturer la salle')}</button>`:''}</div><div class="row">${pls}</div>${body}${chatPanel(v)}`;ping(v);window.voiceRender()}
+ $('#room').innerHTML=`<div class="row"><h1 style="margin:0">${tr('Salle')} ${code}</h1><button class="alt" onclick="menu()">${tr('Menu')}</button>${host?`<button class="alt" onclick="closeRoom()">${tr('Clôturer la salle')}</button>`:''}</div><div class="row">${pls}</div>${body}${chatPanel(v)}`;ping(v);window.voiceRender();fitBoard()}
 boot();
 document.addEventListener('langchange',()=>{if(!$('#menu').classList.contains('hide'))menu();else if(!$('#room').classList.contains('hide')&&cur)draw()});
 </script></body></html>

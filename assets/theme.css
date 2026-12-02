@@ -30,9 +30,12 @@ html[data-theme=classic] .t i.on{background:#1b1b1b;box-shadow:none}
 .table{width:min(100%,620px,62vh);min-width:min(100%,360px);aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;border-radius:12px;padding:1.8rem;position:relative;overflow:hidden;
  align-content:center;justify-content:center;min-height:0;
  border:14px solid #2a170a;
- background:radial-gradient(ellipse at center,#0000 40%,#000a 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23d3a24f' stroke-opacity='.2' stroke-width='1.6'%3E%3Crect x='55' y='55' width='90' height='90'/%3E%3Crect x='55' y='55' width='90' height='90' transform='rotate(45 100 100)'/%3E%3Ccircle cx='100' cy='100' r='6'/%3E%3C/g%3E%3C/svg%3E") center/62% no-repeat,url(table-bois.jpg) center/cover #2a1b11;
+ background:radial-gradient(ellipse at center,#0000 40%,#000a 100%),url(table-bois.jpg) center/cover #2a1b11;
  box-shadow:inset 0 0 0 3px #c9964a99,inset 0 0 80px #000d,0 0 0 3px #7a5230,0 0 0 6px #1b0f06,0 18px 36px #000c}
 .table>*{position:relative;z-index:1}
+.bd{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center}
+.bdi{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0;transition:transform .8s ease}
+.bdi .t{position:absolute;margin:0}
 html[data-theme=classic] .table{border-color:#4a2e17;background:radial-gradient(#1b4e3d,#0e2a21)}
 /* poussière dorée qui flotte au-dessus du bois */
 .table::before,.table::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
@@ -74,3 +77,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 #fxbar button{width:42px;height:42px;border-radius:50%;padding:0;font-size:1.15rem;background:#1d120acc}
 @media(max-width:640px){.table{padding:.9rem;border-width:8px}}
 @media(prefers-reduced-motion:reduce){.table::before,.table::after,.table.mine,.pl.turn,.hand .t.ok,body::before,.table .t.drop,.hand .t.deal{animation:none!important}}
+
+/* Accueil : championnats et journal des scores en vedette */
+.card.comp{display:flex;gap:1rem;align-items:center;border-color:var(--brass);box-shadow:0 10px 26px #0009,0 0 0 1px #d3a24f55}
+.card.comp .big{font-size:3.4rem;line-height:1;filter:drop-shadow(0 4px 8px #000a);animation:trophy 5s ease-in-out infinite}
+@keyframes trophy{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg);filter:drop-shadow(0 0 14px #f0c878aa)}}
+.card.comp .chips{margin:.4rem 0}.sec{color:#f6e7c4}
+@media(prefers-reduced-motion:reduce){.card.comp .big{animation:none}}

@@ -16,6 +16,8 @@ jobs:
         run: for f in *.php; do php -l "$f"; done
       - name: Simulation du moteur
         run: php tests/sim.php
+      - name: Géométrie de la chenille
+        run: node tests/board.test.js
 
   deploy:
     needs: test

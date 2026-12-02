@@ -30,9 +30,11 @@ const cur=()=>G.championships.find(c=>c.id==champ);
 
 async function boot(){ if(pub) return refresh();
  const me=(await api('me')).user;
+ const q=new URLSearchParams(location.search),g=+q.get('g');
+ if(me&&g){await open_(g);if(q.get('tab'))tab=q.get('tab');render();if(q.get('add')){const f=document.getElementById('sa');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}}return}
  me?list():$('#app').innerHTML=`<div class="panel"><p>${tr('Connecte-toi d’abord sur')} <a href="index.html">${tr('la page du jeu')}</a>.</p></div>`}
 async function list(){G=null;const j=await api('groups_mine');
- $('#app').innerHTML=`<div class="panel"><h1>${tr('Mes groupes')}</h1><p><a href="index.html">${tr('Retour au jeu')}</a></p><div class="row">${j.groups.map(g=>`<button class="alt" onclick="open_(${g.id})">${esc(g.name)}</button>`).join('')||'<small>'+tr('Aucun groupe pour le moment.')+'</small>'}</div></div>
+ $('#app').innerHTML=`<div class="panel"><h1>🏆 ${tr('Mes groupes')}</h1><p><a href="index.html">${tr('Retour au jeu')}</a></p><div class="row">${j.groups.map(g=>`<button class="alt" onclick="open_(${g.id})">${esc(g.name)}</button>`).join('')||'<small>'+tr('Aucun groupe pour le moment.')+'</small>'}</div></div>
  <div class="panel"><h2>${tr('Créer un groupe')}</h2><div class="row"><input id="gn" placeholder="${tr('Nom du groupe')}"><button onclick="run(async()=>open_((await api('group_create',{name:$('#gn').value})).id))">${tr('Créer')}</button></div></div>
  <div class="panel"><h2>${tr('Rejoindre un groupe')}</h2><div class="row"><input id="gc" placeholder="${tr('Code du groupe')}"><button onclick="run(async()=>open_((await api('group_join',{code:$('#gc').value})).id))">${tr('Rejoindre')}</button></div></div>`}
 async function open_(id){await run(async()=>{G=await api('group_view',{id});champ=(G.championships.find(c=>c.status=='open')||{}).id||0;tab='rank';await refresh()})}
@@ -49,19 +51,20 @@ function body(){
  if(tab=='duos')return tbl(['#','Duo','J','V','D','%','+/-'],ST.duos.map((p,i)=>[i+1,esc(p.name),p.j,p.v,p.d,p.pct+'%',sg(p.diff)]));
  if(tab=='games'){const c=cur(),opts=G.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
   const sel=id=>`<select id="${id}">${opts}</select>`;
-  const form=G.is_admin&&c&&c.status=='open'?`<div class="panel"><h2>${tr('Ajouter une partie')}</h2>
+  const form=G.is_admin&&c&&c.status=='open'?`<div class="panel"><h2>📝 ${tr('Journal : ajouter le score d’une partie')}</h2>
    <div class="row"><b>${tr('Équipe A')}</b>${sel('a1')}${sel('a2')}<input id="sa" class="sc" type="number" placeholder="${tr('Pts')}"></div>
    <div class="row"><b>${tr('Équipe B')}</b>${sel('b1')}${sel('b2')}<input id="sb" class="sc" type="number" placeholder="${tr('Pts')}"></div>
    <div class="row"><input id="dt" type="date" value="${new Date().toISOString().slice(0,10)}"><button onclick="madd()">${tr('Enregistrer')}</button></div>
-   <small>${tr('Le gagnant doit atteindre {n} points.',{n:c.target})}</small></div>`:(G.is_admin&&!c?'<div class="panel"><small>'+tr('Choisis un championnat pour ajouter une partie.')+'</small></div>':'');
+   <small>${tr('Le gagnant doit atteindre {n} points.',{n:c.target})}</small></div>`:(G.is_admin&&!c?'<div class="panel"><small>'+tr('Choisis un championnat pour ajouter une partie.')+'</small>'+(G.championships.length?'':` <button onclick="cnew()">🏆 ${tr('Créer un championnat')}</button>`)+'</div>':'');
   return form+`<div class="panel" style="overflow:auto"><table>${ST.recent.map(m=>`<tr><td>${m.date}</td><td>${esc(m.a)}</td><td class="n"><b>${m.sa} – ${m.sb}</b></td><td>${esc(m.b)}</td><td><small>${tr(m.source=='site'?'site':'saisie')}</small></td>${G.is_admin?`<td><button class="alt" onclick="mdel(${m.id})">${tr('Supprimer')}</button></td>`:''}</tr>`).join('')||'<tr><td><small>'+tr('Aucune partie.')+'</small></td></tr>'}</table></div>`}
  return `<div class="panel"><h2>${tr('Membres')}</h2><div class="row">${G.members.map(m=>`<span class="panel" style="margin:0;padding:.3rem .7rem">${esc(m.name)} <small>${tr(m.role=='admin'?'admin':m.guest?'invité':'compte')}</small></span>`).join('')}</div>
   <p><small>${tr('Code pour rejoindre :')} <b>${esc(G.group.code)}</b></small></p>
   ${G.is_admin?`<div class="row"><input id="mn" placeholder="${tr('Nom d’un joueur sans compte')}"><button onclick="run(async()=>{await api('member_add',{id:G.group.id,name:$('#mn').value});reload()})">${tr('Ajouter')}</button></div>
   <p><small>${tr('Lien public des statistiques (lecture seule) :')}<br><a href="?t=${G.group.public_token}">${location.origin+location.pathname}?t=${G.group.public_token}</a></small></p>`:''}</div>`}
 
-function render(){const tabs=[['rank','Classement'],['duos','Duos'],['games','Parties']].concat(pub?[]:[['members','Membres']]);
- $('#app').innerHTML=`<div class="panel"><h1>${esc(G.group.name)}</h1>${pub?'<small>'+tr('Statistiques en lecture seule')+'</small>':'<button class="alt" onclick="list()">'+tr('Mes groupes')+'</button>'}
+function render(){const tabs=[['rank','Classement'],['duos','Duos'],['games','📝 Journal']].concat(pub?[]:[['members','Membres']]);
+ $('#app').innerHTML=`<div class="panel"><h1>🏆 ${esc(G.group.name)}</h1>${pub?'<small>'+tr('Statistiques en lecture seule')+'</small>':'<button class="alt" onclick="list()">'+tr('Mes groupes')+'</button>'}
+ ${G.is_admin&&!pub?`<button class="cta" onclick="tab='games';render();document.getElementById('sa')&&document.getElementById('sa').scrollIntoView({behavior:'smooth',block:'center'})">📝 ${tr('Saisir un score')}</button>`:''}
  <div class="row"><select onchange="champ=+this.value;refresh()"><option value="0">${tr('Toutes les saisons')}</option>${G.championships.map(c=>`<option value="${c.id}" ${c.id==champ?'selected':''}>${esc(c.name)} (${tr('{n} pts',{n:c.target})}${c.status=='closed'?', '+tr('clos'):''})</option>`).join('')}</select>
  ${G.is_admin?`<button class="alt" onclick="cnew()">${tr('Nouveau championnat')}</button>${champ?`<button class="alt" onclick="run(async()=>{await api('champ_toggle',{id:champ});reload()})">${tr(cur().status=='open'?'Clore':'Rouvrir')}</button>`:''}`:''}</div>
  <div class="row">${tabs.map(t=>`<button class="${t[0]==tab?'':'alt'}" onclick="tab='${t[0]}';render()">${tr(t[1])}</button>`).join('')}</div></div>${body()}`}
