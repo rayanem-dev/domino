@@ -27,14 +27,14 @@ html[data-theme=classic] .t.v .h:first-child{border-bottom:1px solid #bfb598}
 html[data-theme=classic] .t i.on{background:#1b1b1b;box-shadow:none}
 
 /* ====== Table carrée en bois ancien, mouvements et ambiance ====== */
-.table{width:min(100%,720px,68vh);min-width:min(100%,360px);aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;border-radius:12px;padding:1.8rem;position:relative;overflow:hidden;
+.table{width:min(100%,760px,70vh);min-width:min(100%,360px);aspect-ratio:1/1;margin:0 auto;box-sizing:border-box;border-radius:12px;padding:1.8rem;position:relative;overflow:hidden;
  align-content:center;justify-content:center;min-height:0;
  border:14px solid #2a170a;
  background:radial-gradient(ellipse at center,#0000 40%,#000a 100%),url(table-bois.jpg) center/cover #2a1b11;
  box-shadow:inset 0 0 0 3px #c9964a99,inset 0 0 80px #000d,0 0 0 3px #7a5230,0 0 0 6px #1b0f06,0 18px 36px #000c}
 .table>*{position:relative;z-index:1}
 .bd{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center}
-.bdi{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0;transition:transform .8s ease}
+.bdi{position:absolute;left:50%;top:50%;width:0;height:0;transform-origin:0 0;transition:transform 1.4s cubic-bezier(.3,.6,.3,1)}
 .bdi .t{position:absolute;margin:0}
 html[data-theme=classic] .table{border-color:#4a2e17;background:radial-gradient(#1b4e3d,#0e2a21)}
 /* poussière dorée qui flotte au-dessus du bois */
@@ -86,3 +86,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 @keyframes trophy{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg);filter:drop-shadow(0 0 14px #f0c878aa)}}
 .card.comp .chips{margin:.4rem 0}.sec{color:#f6e7c4}
 @media(prefers-reduced-motion:reduce){.card.comp .big{animation:none}}
+
+/* pièces déjà posées : petit tassement en onde quand une nouvelle pièce atterrit */
+.table .t.nudge{animation:nudge .9s ease-out var(--d,0s) backwards}
+@keyframes nudge{0%{transform:rotate(var(--r,0deg))}30%{transform:translateY(4px) rotate(calc(var(--r,0deg) + .8deg)) scale(.985)}100%{transform:rotate(var(--r,0deg))}}
+@media(prefers-reduced-motion:reduce){.table .t.nudge{animation:none!important}}
