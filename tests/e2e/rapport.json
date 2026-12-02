@@ -1,20 +1,29 @@
 {
-  "date": "2026-12-02T16:26:30.836Z",
+  "date": "2026-12-02T17:32:35.053Z",
   "ok": [
-    "pied de page ordinateur : version 2026.12.02.3 ✓",
+    "pied de page ordinateur : version 2026.12.02.4 ✓",
     "lien « JawlaDev » → https://jawladev.com/",
     "arabe ordinateur : dir=rtl",
     "thème ordinateur : dark → light",
     "service worker sans cache enregistré (ordinateur)",
     "démo ordinateur : fonctions de compte masquées",
     "démo ordinateur : partie contre un bot jouée à la souris jusqu'à la fin de manche",
-    "pied de page téléphone : version 2026.12.02.3 ✓",
+    "pied de page téléphone : version 2026.12.02.4 ✓",
     "lien « JawlaDev » → https://jawladev.com/",
     "arabe téléphone : dir=rtl",
     "thème téléphone : dark → light",
     "service worker sans cache enregistré (téléphone)",
     "démo téléphone : fonctions de compte masquées",
-    "démo téléphone : partie contre un bot jouée à la souris jusqu'à la fin de manche"
+    "démo téléphone : partie contre un bot jouée à la souris jusqu'à la fin de manche",
+    "salle à 2 joueurs 667KH : manche jouée à la souris",
+    "équipes 2 contre 2 LBF8N : manche jouée à la souris par 4 joueurs",
+    "clôture de salle : la partie disparaît pour les autres",
+    "groupe créé : lien d'invitation /groupes.html?join=FVN62K",
+    "invité : entré directement dans le groupe via le lien",
+    "journal : score saisi et affiché",
+    "classement : tri par colonne (croissant puis décroissant)",
+    "historique : replay lu à x16, plateau en chenille",
+    "matrice : 24 combinaisons (langue × thème de table × clair/sombre × téléphone/ordinateur) sur 6 pages, sans débordement"
   ],
   "problemes": []
 }

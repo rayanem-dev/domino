@@ -1,6 +1,6 @@
 # Domino — texte de fiche pour la vitrine (https://domino.jawladev.com/)
 
-Version 2026.12.02.3 · **Gratuit** · Contact : domino@jawladev.com et le formulaire de la vitrine https://jawladev.com/ · JawlaDev
+Version 2026.12.02.4 · **Gratuit** · Contact : domino@jawladev.com et le formulaire de la vitrine https://jawladev.com/ · JawlaDev
 
 
 ## Français

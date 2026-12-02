@@ -75,9 +75,9 @@ button{transition:transform .12s,filter .15s}button:active{transform:scale(.95)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
  background:radial-gradient(600px 420px at 18% 8%,#ffb34733,#0000 70%),radial-gradient(520px 380px at 85% 92%,#ffb34726,#0000 70%);animation:lantern 10s ease-in-out infinite}
 @keyframes lantern{0%,100%{opacity:.55}30%{opacity:1}55%{opacity:.7}80%{opacity:.95}}
-#fxbar{position:fixed;bottom:12px;inset-inline-start:12px;display:flex;gap:6px;z-index:50}
+#fxbar{position:fixed;bottom:12px;left:12px;display:flex;gap:6px;z-index:50}
 #fxbar button{width:42px;height:42px;border-radius:50%;padding:0;font-size:1.15rem;background:#1d120acc}
-@media(max-width:640px){.table{padding:.9rem;border-width:8px}}
+@media(max-width:640px){.table{width:100%;aspect-ratio:29/39;padding:.6rem;border-width:7px}#room .panel{padding:.55rem}#fxbar{gap:4px;bottom:10px;left:8px}#fxbar button{width:36px;height:36px;font-size:1rem}main{padding-bottom:4.5rem}}
 @media(prefers-reduced-motion:reduce){.table::before,.table::after,.table.mine,.pl.turn,.hand .t.ok,body::before,.table .t.drop,.hand .t.deal{animation:none!important}}
 
 /* Accueil : championnats et journal des scores en vedette */

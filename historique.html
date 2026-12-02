@@ -97,6 +97,7 @@ function setSpeed(v){speed=v;upd();if(playing)tick()}
 function toggle(){if(playing)stop();else{if(pos>=steps.length-1)pos=0;playing=true;tick()}upd()}
 function delay(){const s=steps[pos];return(s.e<0||s.e>=G.rounds[s.r].ev.length?2000:1000)/speed}
 function tick(){clearTimeout(timer);if(!playing)return;timer=setTimeout(()=>{if(pos>=steps.length-1){stop();upd();return}go(pos+1);tick()},delay())}
+document.addEventListener('boardprofile',()=>{if(G)upd()});
 boot();
 document.addEventListener('langchange',()=>{G?(layout(),upd()):boot()});
 </script><script src="assets/basdepage.js"></script>
