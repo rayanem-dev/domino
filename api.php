@@ -240,7 +240,8 @@ switch ($act) {
     if ($m['role'] !== 'admin') $g['public_token'] = null;
     $mem = $pdo->prepare('SELECT id,name,role,user_id IS NULL AS guest FROM group_members WHERE group_id=? ORDER BY name'); $mem->execute([$gid]);
     $ch = $pdo->prepare('SELECT id,name,target,status FROM championships WHERE group_id=? ORDER BY id DESC'); $ch->execute([$gid]);
-    out(['group' => $g, 'is_admin' => $m['role'] === 'admin', 'members' => $mem->fetchAll(), 'championships' => $ch->fetchAll()]);
+    $o = $pdo->prepare('SELECT owner_id FROM dgroups WHERE id=?'); $o->execute([$gid]); $own = $o->fetchColumn();
+    out(['is_owner' => $own === null || (int)$own === (int)$_SESSION['uid'], 'group' => $g, 'is_admin' => $m['role'] === 'admin', 'members' => $mem->fetchAll(), 'championships' => $ch->fetchAll()]);
 
   case 'member_add':
     $gid = (int)$in['id']; needAdmin($gid); $name = trim($in['name'] ?? ''); if ($name === '') fail('Nom manquant');
@@ -262,6 +263,15 @@ switch ($act) {
       if ($m['role'] === 'admin' && $n->fetchColumn() <= 1) fail('Il faut au moins un admin');
     }
     $pdo->prepare('UPDATE group_members SET role=? WHERE id=?')->execute([$role, $mid]); out(['ok' => 1]);
+
+  case 'group_delete': // réservé au créateur du journal : supprime groupe, saisons, parties et membres
+    $gid = (int)$in['id']; $u = needUser(); needAdmin($gid); $pdo = db();
+    $o = $pdo->prepare('SELECT owner_id FROM dgroups WHERE id=?'); $o->execute([$gid]); $own = $o->fetchColumn();
+    if ($own !== null && (int)$own !== (int)$u['id']) fail('Seul le créateur du journal peut le supprimer', 403);
+    $pdo->beginTransaction();
+    foreach (['matches', 'championships', 'group_members'] as $t) $pdo->prepare("DELETE FROM $t WHERE group_id=?")->execute([$gid]);
+    $pdo->prepare('DELETE FROM dgroups WHERE id=?')->execute([$gid]);
+    $pdo->commit(); out(['ok' => 1]);
 
   case 'champ_delete': // réservé à l'admin du groupe (créateur du championnat) : supprime aussi ses parties
     $c = champ((int)$in['id']); needAdmin($c['group_id']); $pdo = db(); $pdo->beginTransaction();
