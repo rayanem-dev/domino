@@ -119,7 +119,8 @@ function login(){show('login');$('#ltiles').innerHTML=tile(6,6)+tile(2,5)+tile(1
  google.accounts.id.renderButton($('#gbtn'),{theme:'filled_blue',size:'large'})}},200)}
 async function logout(){await api('logout');me=null;login()}
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}}
-async function menu(){show('menu');(document.querySelector('input[name=theme][value='+document.documentElement.dataset.theme+']')||{}).checked=true;$('#logo').innerHTML=tile(6,6)+tile(5,3)+tile(0,4);$('#uname').textContent=me.name;
+async function menu(){const pj=(()=>{try{const v=localStorage.getItem('pendingJoin');localStorage.removeItem('pendingJoin');return v}catch(e){return null}})();if(pj){location.href='groupes.html?join='+encodeURIComponent(pj);return}
+ show('menu');(document.querySelector('input[name=theme][value='+document.documentElement.dataset.theme+']')||{}).checked=true;$('#logo').innerHTML=tile(6,6)+tile(5,3)+tile(0,4);$('#uname').textContent=me.name;
  api('my_champs').then(c=>{$('#champ').innerHTML='<option value="">'+tr('Aucun (partie libre)')+'</option>'+c.champs.map(x=>`<option value="${x.id}">${esc(x.gname)} · ${esc(x.name)}</option>`).join('')});
  api('groups_mine').then(g=>{const G=g.groups;
   $('#mygroups').innerHTML=G.map(x=>`<button class="alt" onclick="location.href='groupes.html?g=${x.id}'">🏆 ${esc(x.name)}</button>`).join('')||'<small>'+tr('Aucun groupe pour le moment.')+'</small>';

@@ -1,5 +1,5 @@
 Options -Indexes
-<FilesMatch "(^config\.php$|^config\.example\.php$|^cleanup\.php$|^install\.lock$|^\.schema_v1$|\.sql$|\.md$|^db\.php$|^DominoGame\.php$|^build\.sh$)">
+<FilesMatch "(^config\.php$|^config\.example\.php$|^cleanup\.php$|^install\.lock$|^\.schema_v2$|\.sql$|\.md$|^db\.php$|^DominoGame\.php$|^build\.sh$)">
   Require all denied
 </FilesMatch>
 RedirectMatch 404 ^/(tests|sql)/

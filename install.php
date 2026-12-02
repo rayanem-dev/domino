@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !in_array(false, $checks, true)) {
   $pass = $_POST['pass'] ?? ''; $turnPass = $_POST['turn_pass'] ?? '';
   try {
     $pdo = new PDO("mysql:host={$v['host']};dbname={$v['name']};charset=utf8mb4", $v['user'], $pass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-    foreach (['schema', 'schema_championnat', 'schema_historique', 'schema_vocal'] as $f) {
+    foreach (['schema', 'schema_championnat', 'schema_historique', 'schema_vocal', 'schema_invites'] as $f) {
       $sql = file_get_contents(__DIR__ . "/sql/$f.sql");
       $sql = preg_replace('/CREATE TABLE\s+(?!IF NOT EXISTS)/i', 'CREATE TABLE IF NOT EXISTS ', $sql);
       foreach (array_filter(array_map('trim', explode(';', $sql))) as $q) $pdo->exec($q);

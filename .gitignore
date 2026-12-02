@@ -2,4 +2,4 @@ config.php
 install.lock
 .env
 *.log
-.schema_v1
+.schema_v2

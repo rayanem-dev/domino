@@ -273,6 +273,36 @@ switch ($act) {
     $pdo->prepare('DELETE FROM dgroups WHERE id=?')->execute([$gid]);
     $pdo->commit(); out(['ok' => 1]);
 
+  case 'group_invite_info': // lien d'invitation : le code du groupe suffit pour le rejoindre directement
+    $gid = (int)$in['id']; needAdmin($gid);
+    $q = db()->prepare('SELECT name,code FROM dgroups WHERE id=?'); $q->execute([$gid]); out($q->fetch());
+
+  case 'group_code_reset': // régénère le code : l'ancien lien d'invitation ne marche plus
+    $gid = (int)$in['id']; needAdmin($gid); $c = rnd(6);
+    db()->prepare('UPDATE dgroups SET code=? WHERE id=?')->execute([$c, $gid]); out(['code' => $c]);
+
+  case 'group_invite_email': // envoie le lien par e-mail (10 adresses max par envoi, 30 par jour et par admin)
+    $gid = (int)$in['id']; $m = needAdmin($gid); $u = needUser(); $pdo = db();
+    $mails = array_values(array_unique(array_filter(array_map('trim', (array)($in['emails'] ?? [])), fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL))));
+    if (!$mails) fail('Adresse e-mail invalide');
+    if (count($mails) > 10) fail('10 adresses maximum par envoi');
+    $n = $pdo->prepare('SELECT COUNT(*) FROM group_invites WHERE invited_by=? AND created_at > NOW() - INTERVAL 1 DAY'); $n->execute([$u['id']]);
+    if ($n->fetchColumn() + count($mails) > 30) fail("Limite d'invitations atteinte pour aujourd'hui", 429);
+    $g = $pdo->prepare('SELECT name,code FROM dgroups WHERE id=?'); $g->execute([$gid]); $g = $g->fetch();
+    $base = (!empty($_SERVER['HTTPS']) ? 'https://' : 'http://') . preg_replace('/[^A-Za-z0-9.\-:]/', '', $_SERVER['HTTP_HOST'] ?? 'localhost') . rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
+    $link = $base . '/groupes.html?join=' . $g['code'];
+    $host = preg_replace('/^www\./', '', preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? 'localhost'));
+    $name = preg_replace('/[\r\n]+/', ' ', $g['name']); $from = preg_replace('/[\r\n]+/', ' ', $u['name']);
+    $subject = '=?UTF-8?B?' . base64_encode("Invitation : rejoins « $name » sur Domino") . '?=';
+    $body = "Bonjour,\n\n$from t'invite à rejoindre « $name » sur Domino (الدومينو).\nClique sur ce lien : tu entres directement dans le groupe après t'être connecté :\n$link\n\n— — —\nHello,\n$from invites you to join “$name” on Domino.\nOpen this link, sign in, and you are in the group:\n$link\n";
+    $headers = "From: Domino <noreply@$host>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0\r\nReply-To: noreply@$host";
+    $sent = 0; $failed = [];
+    foreach ($mails as $e) {
+      if (@mail($e, $subject, $body, $headers)) { $sent++; $pdo->prepare('INSERT INTO group_invites(group_id,email,invited_by) VALUES(?,?,?)')->execute([$gid, $e, $u['id']]); }
+      else $failed[] = $e;
+    }
+    out(['sent' => $sent, 'failed' => $failed, 'link' => $link]);
+
   case 'champ_delete': // réservé à l'admin du groupe (créateur du championnat) : supprime aussi ses parties
     $c = champ((int)$in['id']); needAdmin($c['group_id']); $pdo = db(); $pdo->beginTransaction();
     $pdo->prepare('DELETE FROM matches WHERE championship_id=?')->execute([$c['id']]);

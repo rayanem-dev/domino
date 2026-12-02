@@ -30,14 +30,17 @@ const cur=()=>G.championships.find(c=>c.id==champ);
 
 async function boot(){ if(pub) return refresh();
  const me=(await api('me')).user;
- const q=new URLSearchParams(location.search),g=+q.get('g');
+ const q=new URLSearchParams(location.search),g=+q.get('g'),jc=(q.get('join')||'').trim().toUpperCase();
+ if(jc){if(!me){try{localStorage.setItem('pendingJoin',jc)}catch(e){}
+   $('#app').innerHTML=`<div class="panel"><h1>🏆 ${tr('Tu es invité à rejoindre un groupe')}</h1><p>${tr('Connecte-toi : tu entreras directement dans le groupe.')}</p><a href="index.html"><button class="cta">${tr('Se connecter')}</button></a></div>`;return}
+  try{const j=await api('group_join',{code:jc});history.replaceState(null,'','groupes.html');await open_(j.id,'members');return}catch(e){alert(tr(e.message))}}
  if(me&&g){await open_(g);if(q.get('tab'))tab=q.get('tab');render();if(q.get('add')){const f=document.getElementById('sa');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});f.focus()}}return}
  me?list():$('#app').innerHTML=`<div class="panel"><p>${tr('Connecte-toi d’abord sur')} <a href="index.html">${tr('la page du jeu')}</a>.</p></div>`}
 async function list(){G=null;const j=await api('groups_mine');
  $('#app').innerHTML=`<div class="panel"><h1>🏆 ${tr('Mes groupes')}</h1><p><a href="index.html">${tr('Retour au jeu')}</a></p><div class="row">${j.groups.map(g=>`<button class="alt" onclick="open_(${g.id})">${esc(g.name)}</button>`).join('')||'<small>'+tr('Aucun groupe pour le moment.')+'</small>'}</div></div>
- <div class="panel"><h2>${tr('Créer un groupe')}</h2><div class="row"><input id="gn" placeholder="${tr('Nom du groupe')}"><button onclick="run(async()=>open_((await api('group_create',{name:$('#gn').value})).id))">${tr('Créer')}</button></div></div>
+ <div class="panel"><h2>${tr('Créer un groupe')}</h2><div class="row"><input id="gn" placeholder="${tr('Nom du groupe')}"><button onclick="run(async()=>open_((await api('group_create',{name:$('#gn').value})).id,'members'))">${tr('Créer')}</button></div></div>
  <div class="panel"><h2>${tr('Rejoindre un groupe')}</h2><div class="row"><input id="gc" placeholder="${tr('Code du groupe')}"><button onclick="run(async()=>open_((await api('group_join',{code:$('#gc').value})).id))">${tr('Rejoindre')}</button></div></div>`}
-async function open_(id){await run(async()=>{G=await api('group_view',{id});champ=(G.championships.find(c=>c.status=='open')||{}).id||0;tab='rank';await refresh()})}
+async function open_(id,t){await run(async()=>{G=await api('group_view',{id});champ=(G.championships.find(c=>c.status=='open')||{}).id||0;tab=t||'rank';await refresh()})}
 async function reload(){G=await api('group_view',{id:G.group.id});await refresh()}
 async function refresh(){await run(async()=>{
  if(pub){const j=await api('public_stats',{token:pub,champ});G={group:{name:j.name},championships:j.championships,members:[],is_admin:false};ST=j.stats}
@@ -63,13 +66,14 @@ function body(){
    <div class="row"><input id="dt" type="date" value="${new Date().toISOString().slice(0,10)}"><button onclick="madd()">${tr('Enregistrer')}</button></div>
    <small>${tr('Le gagnant doit atteindre {n} points.',{n:c.target})}</small></div>`:(G.is_admin&&!c?'<div class="panel"><small>'+tr('Choisis un championnat pour ajouter une partie.')+'</small>'+(G.championships.length?'':` <button onclick="cnew()">🏆 ${tr('Créer un championnat')}</button>`)+'</div>':'');
   return form+`<div class="panel" style="overflow:auto"><table>${ST.recent.map(m=>`<tr><td>${m.date}</td><td>${esc(m.a)}</td><td class="n"><b>${m.sa} – ${m.sb}</b></td><td>${esc(m.b)}</td><td><small>${tr(m.source=='site'?'site':'saisie')}</small></td>${G.is_admin?`<td><button class="alt" onclick="mdel(${m.id})">${tr('Supprimer')}</button></td>`:''}</tr>`).join('')||'<tr><td><small>'+tr('Aucune partie.')+'</small></td></tr>'}</table></div>`}
- return `<div class="panel"><h2>${tr('Membres')}</h2><div class="row">${G.members.map(m=>`<span class="panel" style="margin:0;padding:.3rem .7rem">${esc(m.name)} <small>${tr(m.role=='admin'?'admin':m.guest?'invité':'compte')}</small>${G.is_admin&&!m.guest?` <button class="alt" style="padding:.15rem .5rem;font-size:.8rem" onclick="mrole(${m.id},'${m.role=='admin'?'member':'admin'}')">${tr(m.role=='admin'?'Retirer admin':'Rendre admin')}</button>`:''}</span>`).join('')}</div>
+ return invitePanel()+`<div class="panel"><h2>${tr('Membres')}</h2><div class="row">${G.members.map(m=>`<span class="panel" style="margin:0;padding:.3rem .7rem">${esc(m.name)} <small>${tr(m.role=='admin'?'admin':m.guest?'invité':'compte')}</small>${G.is_admin&&!m.guest?` <button class="alt" style="padding:.15rem .5rem;font-size:.8rem" onclick="mrole(${m.id},'${m.role=='admin'?'member':'admin'}')">${tr(m.role=='admin'?'Retirer admin':'Rendre admin')}</button>`:''}</span>`).join('')}</div>
   <p><small>${tr('Code pour rejoindre :')} <b>${esc(G.group.code)}</b></small></p>
   ${G.is_admin?`<div class="row"><input id="mn" placeholder="${tr('Nom d’un joueur sans compte')}"><button onclick="run(async()=>{await api('member_add',{id:G.group.id,name:$('#mn').value});reload()})">${tr('Ajouter')}</button></div>
   <p><small>${tr('Lien public des statistiques (lecture seule) :')}<br><a href="?t=${G.group.public_token}">${location.origin+location.pathname}?t=${G.group.public_token}</a></small></p>`:''}</div>`}
 
 function render(){const tabs=[['rank','Classement'],['duos','Duos'],['games','📝 Journal']].concat(pub?[]:[['members','Membres']]);
  $('#app').innerHTML=`<div class="panel"><h1>🏆 ${esc(G.group.name)}</h1>${pub?'<small>'+tr('Statistiques en lecture seule')+'</small>':'<button class="alt" onclick="list()">'+tr('Mes groupes')+'</button>'}
+ ${!pub?`<button class="alt" onclick="tab='members';render()">🔗 ${tr('Inviter')}</button>`:''}
  ${G.is_owner&&!pub?`<button class="alt" onclick="gdel()">🗑 ${tr('Supprimer ce journal')}</button>`:''}
  ${G.is_admin&&!pub?`<button class="cta" onclick="tab='games';render();document.getElementById('sa')&&document.getElementById('sa').scrollIntoView({behavior:'smooth',block:'center'})">📝 ${tr('Saisir un score')}</button>`:''}
  <div class="row"><select onchange="champ=+this.value;refresh()"><option value="0">${tr('Toutes les saisons')}</option>${G.championships.map(c=>`<option value="${c.id}" ${c.id==champ?'selected':''}>${esc(c.name)} (${tr('{n} pts',{n:c.target})}${c.status=='closed'?', '+tr('clos'):''})</option>`).join('')}</select>
@@ -77,6 +81,22 @@ function render(){const tabs=[['rank','Classement'],['duos','Duos'],['games','�
  ${G.is_admin&&!pub&&G.championships.length?`<div class="panel" style="margin:.6rem 0"><h2>🏆 ${tr('Saisons')}</h2>${G.championships.map(c=>`<div class="row" style="justify-content:space-between"><span>${esc(c.name)} <small>(${tr('{n} pts',{n:c.target})}${c.status=='closed'?', '+tr('clos'):''})</small></span><span class="row" style="gap:.4rem"><button class="alt" onclick="ctoggle(${c.id})">${tr(c.status=='open'?'Clore':'Rouvrir')}</button><button class="alt" onclick="cdel(${c.id})">🗑 ${tr('Supprimer')}</button></span></div>`).join('')}</div>`:''}
  <div class="row">${tabs.map(t=>`<button class="${t[0]==tab?'':'alt'}" onclick="tab='${t[0]}';render()">${tr(t[1])}</button>`).join('')}</div></div>${body()}`}
 const mrole=(member,role)=>run(async()=>{await api('member_role',{id:G.group.id,member,role});await reload()});
+const inviteLink=()=>location.origin+location.pathname+'?join='+G.group.code;
+function invitePanel(){const l=inviteLink(),t=tr('Rejoins « {n} » sur Domino :',{n:G.group.name})+' '+l;
+ return `<div class="panel"><h2>🔗 ${tr('Inviter des joueurs')}</h2>
+ <p><small>${tr('Ceux qui ouvrent le lien et se connectent rejoignent directement le groupe.')}</small></p>
+ <div class="row"><input id="il" readonly value="${esc(l)}" onclick="this.select()" style="flex:1;min-width:200px"><button onclick="copyLink()">📋 ${tr('Copier le lien')}</button></div>
+ <div class="row">${navigator.share?`<button class="alt" onclick="shareLink()">📤 ${tr('Partager')}</button>`:''}
+  <a href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener"><button class="alt">💬 WhatsApp</button></a>
+  <a href="mailto:?subject=${encodeURIComponent(tr('Invitation sur Domino'))}&body=${encodeURIComponent(t)}"><button class="alt">✉️ ${tr('Mon application e-mail')}</button></a></div>
+ ${G.is_admin?`<h3 style="margin:.9rem 0 .3rem">✉️ ${tr('Invitation par e-mail')}</h3>
+ <div class="row"><input id="ie" placeholder="ami@mail.com, autre@mail.com" style="flex:1;min-width:200px"><button onclick="sendInv()">${tr('Envoyer')}</button></div>
+ <div class="row"><button class="alt" onclick="resetCode()">♻️ ${tr('Nouveau lien (désactive l’ancien)')}</button></div>`:''}</div>`}
+async function copyLink(){const l=inviteLink();try{await navigator.clipboard.writeText(l)}catch(e){const i=$('#il');i.select();document.execCommand('copy')}alert(tr('Lien copié.'))}
+const shareLink=()=>navigator.share({title:'Domino',text:tr('Rejoins « {n} » sur Domino :',{n:G.group.name}),url:inviteLink()}).catch(()=>{});
+const sendInv=()=>run(async()=>{const emails=$('#ie').value.split(/[\s,;]+/).filter(Boolean);const r=await api('group_invite_email',{id:G.group.id,emails});
+ alert((r.sent?tr('{n} invitation(s) envoyée(s).',{n:r.sent}):'')+(r.failed.length?(r.sent?'\n':'')+tr('Envoi impossible pour : {l}. Partage plutôt le lien.',{l:r.failed.join(', ')}):''));if(r.sent)$('#ie').value=''});
+const resetCode=()=>confirm(tr('Générer un nouveau lien ? L’ancien lien ne fonctionnera plus.'))&&run(async()=>{await api('group_code_reset',{id:G.group.id});await reload()});
 const gdel=()=>{if(confirm(tr('Supprimer le journal « {n} », ses saisons, ses parties et ses membres ? Cette action est définitive.',{n:G.group.name})))run(async()=>{await api('group_delete',{id:G.group.id});G=null;list()})};
 const ctoggle=id=>run(async()=>{await api('champ_toggle',{id});await reload()});
 const cdel=id=>{const c=G.championships.find(x=>x.id==id);if(c&&confirm(tr('Supprimer le championnat « {n} » et toutes ses parties ?',{n:c.name})))run(async()=>{await api('champ_delete',{id});if(champ==id)champ=0;await reload()})};
