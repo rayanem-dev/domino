@@ -176,7 +176,7 @@ switch ($act) {
   case 'state':
     $u = needUser();
     $s = db()->prepare('SELECT state,version FROM rooms WHERE code=?'); $s->execute([$code]); $r = $s->fetch();
-    if (!$r) fail('Salle introuvable', 404);
+    if (!$r) out(['gone' => true]);   // salle clôturée par son créateur : réponse normale (pas d'erreur HTTP)
     if ((int)($in['v'] ?? 0) === (int)$r['version']) out(['unchanged' => true]);
     $st = json_decode($r['state'], true);
     $seat = DominoGame::seat($st, $u['id']);

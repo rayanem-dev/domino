@@ -139,7 +139,7 @@ async function create(){try{const j=await api('create',{mode:val('mode'),max:+va
 async function join(){const c=$('#jc').value.trim().toUpperCase();try{await api('join',{code:c});enter(c)}catch(e){alert(tr(e.message))}}
 function enter(c){window.voiceStop();window._cid=undefined;code=c;ver=0;cur=null;sel=null;show('room');poll()}
 async function poll(){clearTimeout(timer);
- try{const j=await api('state',{code,v:ver});if(!j.unchanged){const pv=cur;ver=j.version;cur=j.view;if(pv)window.FX.events(pv,cur);draw()}}catch(e){if(e.status==404){alert(tr(e.message));return menu()}}
+ try{const j=await api('state',{code,v:ver});if(j.gone){alert(tr('Salle introuvable'));return menu()}if(!j.unchanged){const pv=cur;ver=j.version;cur=j.view;if(pv)window.FX.events(pv,cur);draw()}}catch(e){if(e.status==404){alert(tr(e.message));return menu()}}
  timer=setTimeout(poll,1500)}
 async function act(a,d={}){try{await api(a,{code,...d});sel=null;poll()}catch(e){alert(tr(e.message))}}
 function pick(a,b){if(Date.now()<animEnd)return;const ms=cur.legal.filter(m=>m.a==a&&m.b==b);if(!ms.length)return;window.FX.pick();
