@@ -301,6 +301,17 @@ switch ($act) {
       'players' => json_decode($h['players'], true), 'scores' => json_decode($h['scores'], true),
       'winner' => $h['winner'] === null ? null : (int)$h['winner'], 'ended_at' => $h['ended_at'], 'rounds' => json_decode($h['data'], true)]);
 
+  case 'close': // le créateur clôture la salle : la partie (même en cours) est supprimée pour tous
+    $u = needUser(); $pdo = db(); $pdo->beginTransaction();
+    $q = $pdo->prepare('SELECT id,host_id FROM rooms WHERE code=? FOR UPDATE'); $q->execute([$code]); $r = $q->fetch();
+    if (!$r) { $pdo->rollBack(); fail('Salle introuvable', 404); }
+    if ((int)$r['host_id'] !== (int)$u['id']) { $pdo->rollBack(); fail('Seul le créateur peut clôturer la salle', 403); }
+    $pdo->prepare('DELETE FROM room_players WHERE room_id=?')->execute([$r['id']]);
+    $pdo->prepare('DELETE FROM voice_peers WHERE room_code=?')->execute([$code]);
+    $pdo->prepare('DELETE FROM voice_signals WHERE room_code=?')->execute([$code]);
+    $pdo->prepare('DELETE FROM rooms WHERE id=?')->execute([$r['id']]);
+    $pdo->commit(); out(['ok' => 1]);
+
   case 'chat':
     $u = needUser();
     mutate($code, function (&$st) use ($u, $in) { DominoGame::chat($st, DominoGame::seat($st, $u['id']), $in['k'] ?? -1); });

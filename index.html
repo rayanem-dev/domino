@@ -127,6 +127,7 @@ const QUICK=['Bonne partie !','Bien joué !','Dépêche-toi 😄','Bonne chance 
 function chatPanel(v){if(v.me<0)return '';
  const m=(v.chat||[]).slice(-6).map(x=>`<div><b>${esc(v.players[x.seat].name)}</b> ${esc(tr(QUICK[x.k]))}</div>`).join('')||`<small>${tr('Aucun message')}</small>`;
  return `<div class="panel"><h2>${tr('Chat rapide')}</h2><div class="chatlog">${m}</div><div class="row">${QUICK.map((q,i)=>`<button class="alt" onclick="chat(${i})">${esc(tr(q))}</button>`).join('')}</div></div>`}
+async function closeRoom(){if(!confirm(tr('Clôturer la salle ? La partie sera supprimée pour tous les joueurs.')))return;try{await api('close',{code});alert(tr('Salle clôturée.'));menu()}catch(e){alert(tr(e.message))}}
 async function chat(k){try{await api('chat',{code,k});poll()}catch(e){alert(tr(e.message))}}
 let AC;function ding(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.25);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.25)}catch(e){}}
 function ping(v){const c=v.chat||[],l=c.length?c[c.length-1]:null,id=l?l.id:0;if(window._cid!==undefined&&l&&id>window._cid&&l.seat!==v.me)ding();window._cid=id}
@@ -156,7 +157,7 @@ function draw(){const v=cur,t=v.mode=='team',host=v.players[0].uid==me.id,mine=v
    ${l.hands.map((h,i)=>`<div class="row"><small>${esc(v.players[i].name)}</small>${h.map(x=>tile(x[0],x[1],'sm')).join('')||'<small>'+tr('aucun')+'</small>'}</div>`).join('')}
    ${v.status=='round_over'&&v.me>=0?`<button onclick="act('next')">${tr('Manche suivante')}</button>`:''}
    ${v.status=='game_over'&&v.hid?`<a href="historique.html?id=${v.hid}"><button>${tr('Revoir la partie')}</button></a>`:''}</div>`}}
- $('#room').innerHTML=`<div class="row"><h1 style="margin:0">${tr('Salle')} ${code}</h1><button class="alt" onclick="menu()">${tr('Menu')}</button></div><div class="row">${pls}</div>${body}${chatPanel(v)}`;ping(v);window.voiceRender()}
+ $('#room').innerHTML=`<div class="row"><h1 style="margin:0">${tr('Salle')} ${code}</h1><button class="alt" onclick="menu()">${tr('Menu')}</button>${host?`<button class="alt" onclick="closeRoom()">${tr('Clôturer la salle')}</button>`:''}</div><div class="row">${pls}</div>${body}${chatPanel(v)}`;ping(v);window.voiceRender()}
 boot();
 document.addEventListener('langchange',()=>{if(!$('#menu').classList.contains('hide'))menu();else if(!$('#room').classList.contains('hide')&&cur)draw()});
 </script></body></html>

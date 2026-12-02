@@ -22,7 +22,7 @@ const D={
 "Reprends une partie en cours.":["Resume a game in progress.","تابع لعبة جارية."],
 "salon":["lobby","قاعة الانتظار"],"en cours":["in progress","جارية"],"manche finie":["round over","انتهت الجولة"],"terminée":["finished","منتهية"],
 "Aucune partie pour le moment.":["No games yet.","لا توجد ألعاب بعد."],
-"Salle":["Room","غرفة"],"Menu":["Menu","القائمة"],"Équipe A":["Team A","الفريق أ"],"Équipe B":["Team B","الفريق ب"],
+"Salle":["Room","غرفة"],"Clôturer la salle":["Close the room","إغلاق الغرفة"],"Clôturer la salle ? La partie sera supprimée pour tous les joueurs.":["Close the room? The game will be deleted for all players.","إغلاق الغرفة؟ ستُحذف اللعبة لجميع اللاعبين."],"Salle clôturée.":["Room closed.","تم إغلاق الغرفة."],"Seul le créateur peut clôturer la salle":["Only the creator can close the room","المنشئ وحده يمكنه إغلاق الغرفة"],"Menu":["Menu","القائمة"],"Équipe A":["Team A","الفريق أ"],"Équipe B":["Team B","الفريق ب"],
 "(moi)":["(me)","(أنا)"],"{n} dominos":["{n} dominoes","{n} قطعة"],"{n} pts":["{n} pts","{n} نقطة"],
 "Équipe A : {a} · Équipe B : {b} (objectif {n})":["Team A: {a} · Team B: {b} (target {n})","الفريق أ: {a} · الفريق ب: {b} (الهدف {n})"],
 "Partage ce code :":["Share this code:","شارك هذا الرمز:"],
