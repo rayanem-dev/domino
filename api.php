@@ -20,6 +20,11 @@ if (!is_array($in)) $in = [];
 $act = $in['action'] ?? '';
 $code = strtoupper(trim($in['code'] ?? ''));
 
+set_exception_handler(function ($e) {
+  error_log('domino: ' . $e);
+  http_response_code(500); header('Content-Type: application/json; charset=utf-8');
+  echo json_encode(['error' => 'Erreur serveur, réessaie dans un instant']); exit;
+});
 function out($d, $c = 200) { http_response_code($c); echo json_encode($d); exit; }
 function fail($m, $c = 400) { out(['error' => $m], $c); }
 function me() {
