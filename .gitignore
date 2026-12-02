@@ -1,5 +1,4 @@
 config.php
 install.lock
-dist/
 .env
 *.log
