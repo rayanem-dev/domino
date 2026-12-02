@@ -199,12 +199,19 @@ class DominoGame {
     $s['chat'] = array_slice($s['chat'], -30);
   }
 
+  // Première pièce posée de la manche en cours (point de départ de la chenille) ; null au salon ou avant le 1er coup.
+  static function seed($s) {
+    $rec = $s['rec'] ?? []; if (!$rec) return null;
+    $e = end($rec)['ev'][0] ?? null;
+    return ($e && $e[0] === 'p') ? [$e[2], $e[3]] : null;
+  }
+
   static function view($s, $seat) {
     $v = ['mode' => $s['mode'], 'max' => $s['max'], 'draw' => $s['draw'], 'target' => $s['target'],
       'status' => $s['status'], 'players' => $s['players'], 'scores' => $s['scores'], 'round' => $s['round'],
       'turn' => $s['turn'], 'board' => $s['board'], 'ends' => $s['ends'], 'boneyard' => count($s['boneyard']),
       'counts' => array_map('count', $s['hands']), 'last' => $s['last'], 'log' => array_slice($s['log'], -6),
-      'me' => $seat, 'gameWinner' => $s['gameWinner'] ?? null, 'hand' => [], 'legal' => [], 'chat' => array_slice($s['chat'] ?? [], -15), 'hid' => $s['hid'] ?? null, 'seed' => (($e = end($s['rec'])['ev'][0] ?? null) && $e[0] === 'p') ? [$e[2], $e[3]] : null, 'champ' => $s['champ'] ?? null, 'published' => $s['published'] ?? null];
+      'me' => $seat, 'gameWinner' => $s['gameWinner'] ?? null, 'hand' => [], 'legal' => [], 'chat' => array_slice($s['chat'] ?? [], -15), 'hid' => $s['hid'] ?? null, 'seed' => self::seed($s), 'champ' => $s['champ'] ?? null, 'published' => $s['published'] ?? null];
     if ($s['status'] === 'playing' && $seat >= 0) {
       $v['hand'] = $s['hands'][$seat];
       if ($s['turn'] === $seat) {
