@@ -12,7 +12,7 @@ from contenu import *
 ROOT = Path(__file__).resolve().parents[2]
 KIT = ROOT / "kit"; BUILD = Path(__file__).parent / "_build"
 CAP = KIT / "captures"; LOGO = KIT / "logo"
-for d in (KIT, BUILD, LOGO, KIT / "emails", KIT / "visuels", KIT / "manuels", KIT / "presentations", KIT / "flyers", KIT / "depliants"):
+for d in (KIT, BUILD, LOGO, KIT / "emails", KIT / "visuels"):
     d.mkdir(parents=True, exist_ok=True)
 e = H.escape
 GOLD, BROWN, DARK, CREAM = "#d3a24f", "#2a1b11", "#140c07", "#f1e6d0"
@@ -179,9 +179,9 @@ def email(lang, kind):
 # ───────────────────────── Travaux de rendu
 jobs = []
 for lang in LANGS:
-    p = save(f"manuel-{lang}.html", manuel(lang)); jobs.append({"html": str(p), "pdf": str(KIT / "manuels" / f"Domino-manuel-{lang}.pdf"), "width": "210mm", "height": "297mm"})
-    p = save(f"flyer-{lang}.html", flyer(lang)); jobs.append({"html": str(p), "pdf": str(KIT / "flyers" / f"Domino-flyer-A5-recto-verso-{lang}.pdf"), "width": "148mm", "height": "210mm"})
-    p = save(f"depliant-{lang}.html", depliant(lang)); jobs.append({"html": str(p), "pdf": str(KIT / "depliants" / f"Domino-depliant-A4-2-plis-{lang}.pdf"), "width": "297mm", "height": "210mm"})
+    p = save(f"manuel-{lang}.html", manuel(lang)); jobs.append({"html": str(p), "pdf": str(KIT / f"Domino-manuel-{lang}.pdf"), "width": "210mm", "height": "297mm"})
+    p = save(f"flyer-{lang}.html", flyer(lang)); jobs.append({"html": str(p), "pdf": str(KIT / f"Domino-flyer-A5-recto-verso-{lang}.pdf"), "width": "148mm", "height": "210mm"})
+    p = save(f"depliant-{lang}.html", depliant(lang)); jobs.append({"html": str(p), "pdf": str(KIT / f"Domino-depliant-A4-2-plis-{lang}.pdf"), "width": "297mm", "height": "210mm"})
     for fmt in ("carre", "story", "paysage"):
         h, W, Hh = visuel(lang, fmt); p = save(f"visuel-{fmt}-{lang}.html", h)
         jobs.append({"html": str(p), "png": str(KIT / "visuels" / f"Domino-visuel-{fmt}-{lang}.png"), "w": W, "h": Hh, "scale": 1})

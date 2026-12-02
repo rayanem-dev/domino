@@ -98,4 +98,4 @@ def construire(lang):
     texte(s, lang, gx2, Inches(2.4), Inches(8.5), Inches(3.6), [(t["essai"], 24, False, CREAM, False), (URL, 24, True, GOLD, False), (f"{t['contact']} : {MAIL}", 20, False, CREAM, False), (VITRINE, 20, False, CREAM, False), ("JawlaDev", 24, True, GOLD, False)])
     s.shapes.add_picture(str(LOGO / "qr-domino.png"), Inches(0.7) if ar else Inches(9.6), Inches(2.4), Inches(3.0), Inches(3.0))
     pied(s, lang, t, n)
-    out = KIT / "presentations" / f"Domino-presentation-{lang}.pptx"; prs.save(out); return out
+    out = KIT / f"Domino-presentation-{lang}.pptx"; prs.save(out); return out
