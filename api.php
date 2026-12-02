@@ -169,7 +169,13 @@ switch ($act) {
     if (!$r) fail('Salle introuvable', 404);
     if ((int)($in['v'] ?? 0) === (int)$r['version']) out(['unchanged' => true]);
     $st = json_decode($r['state'], true);
-    out(['version' => (int)$r['version'], 'view' => DominoGame::view($st, DominoGame::seat($st, $u['id']))]);
+    $seat = DominoGame::seat($st, $u['id']);
+    if ($seat < 0) { // partie privée : joueurs, ou membres du groupe du championnat lié
+      $ok = false;
+      if (!empty($st['champ'])) { $c = db()->prepare('SELECT group_id FROM championships WHERE id=?'); $c->execute([$st['champ']]); $gid = $c->fetchColumn(); $ok = $gid && member($gid, $u['id']); }
+      if (!$ok) fail('Partie privée', 403);
+    }
+    out(['version' => (int)$r['version'], 'view' => DominoGame::view($st, $seat)]);
 
   case 'join':
     $u = needUser();
@@ -195,7 +201,6 @@ switch ($act) {
       if ($seat < 0) throw new Exception("Tu ne joues pas dans cette salle");
       if ($act === 'play') {
         DominoGame::play($st, $seat, (int)$in['a'], (int)$in['b'], $in['side'] === 'L' ? 'L' : 'R');
-        if ($st['status'] === 'game_over' && !empty($st['champ'])) recordMatch($st, $GLOBALS['code']);
       }
       elseif ($act === 'draw') DominoGame::draw($st, $seat);
       elseif ($act === 'pass') DominoGame::pass($st, $seat);
@@ -300,6 +305,17 @@ switch ($act) {
     out(['id' => (int)$h['id'], 'mode' => $h['mode'], 'draw' => (int)$h['draw'], 'target' => (int)$h['target'], 'solo' => (int)$h['solo'],
       'players' => json_decode($h['players'], true), 'scores' => json_decode($h['scores'], true),
       'winner' => $h['winner'] === null ? null : (int)$h['winner'], 'ended_at' => $h['ended_at'], 'rounds' => json_decode($h['data'], true)]);
+
+  case 'publish': // le créateur choisit de publier (ou retirer) le résultat dans le championnat
+    $u = needUser(); $yes = !empty($in['publish']);
+    mutate($code, function (&$st, $r) use ($u, $yes, $code) {
+      if ((int)$r['host_id'] !== (int)$u['id']) throw new Exception('Seul le créateur peut publier les résultats');
+      if (($st['status'] ?? '') !== 'game_over' || empty($st['champ'])) throw new Exception('Rien à publier');
+      if ($yes) { recordMatch($st, $code); }
+      else db()->prepare('DELETE FROM matches WHERE room_code=?')->execute([$code]);
+      $st['published'] = $yes;
+    });
+    out(['ok' => 1]);
 
   case 'close': // le créateur clôture la salle : la partie (même en cours) est supprimée pour tous
     $u = needUser(); $pdo = db(); $pdo->beginTransaction();

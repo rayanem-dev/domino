@@ -204,7 +204,7 @@ class DominoGame {
       'status' => $s['status'], 'players' => $s['players'], 'scores' => $s['scores'], 'round' => $s['round'],
       'turn' => $s['turn'], 'board' => $s['board'], 'ends' => $s['ends'], 'boneyard' => count($s['boneyard']),
       'counts' => array_map('count', $s['hands']), 'last' => $s['last'], 'log' => array_slice($s['log'], -6),
-      'me' => $seat, 'gameWinner' => $s['gameWinner'] ?? null, 'hand' => [], 'legal' => [], 'chat' => array_slice($s['chat'] ?? [], -15), 'hid' => $s['hid'] ?? null];
+      'me' => $seat, 'gameWinner' => $s['gameWinner'] ?? null, 'hand' => [], 'legal' => [], 'chat' => array_slice($s['chat'] ?? [], -15), 'hid' => $s['hid'] ?? null, 'champ' => $s['champ'] ?? null, 'published' => $s['published'] ?? null];
     if ($s['status'] === 'playing' && $seat >= 0) {
       $v['hand'] = $s['hands'][$seat];
       if ($s['turn'] === $seat) {
