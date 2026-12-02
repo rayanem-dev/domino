@@ -7,7 +7,8 @@ URL = "https://domino.jawladev.com/"
 URL_COURT = "domino.jawladev.com"
 VITRINE = "https://jawladev.com/"
 MAIL = "domino@jawladev.com"
-VERSION = "2026.12.02.1"
+import json as _j, pathlib as _p
+VERSION = _j.loads((_p.Path(__file__).resolve().parents[2] / "version.json").read_text())["version"]
 LANGS = ["fr", "en", "ar"]
 RTL = {"fr": False, "en": False, "ar": True}
 NOMS = {"fr": "Français", "en": "English", "ar": "العربية"}
