@@ -1,6 +1,6 @@
 # Kit vitrine — Domino (https://domino.jawladev.com/)
 
-Jeu **gratuit** · version 2026.12.02.2 · contact : domino@jawladev.com et le formulaire de la vitrine https://jawladev.com/ · signature « JawlaDev ».
+Jeu **gratuit** · version 2026.12.02.3 · contact : domino@jawladev.com et le formulaire de la vitrine https://jawladev.com/ · signature « JawlaDev ».
 Pseudos fictifs uniquement. QR code → https://domino.jawladev.com/. Règles de contenu : voir `CLAUDE.md` (section « Règles produit »).
 
 | Dossier / fichier | Contenu |

@@ -1,24 +1,20 @@
 {
-  "date": "2026-12-02T16:21:16.349Z",
+  "date": "2026-12-02T16:26:30.836Z",
   "ok": [
-    "pied de page ordinateur : version 2026.12.02.2 ✓",
+    "pied de page ordinateur : version 2026.12.02.3 ✓",
     "lien « JawlaDev » → https://jawladev.com/",
     "arabe ordinateur : dir=rtl",
     "thème ordinateur : dark → light",
     "service worker sans cache enregistré (ordinateur)",
     "démo ordinateur : fonctions de compte masquées",
     "démo ordinateur : partie contre un bot jouée à la souris jusqu'à la fin de manche",
-    "pied de page téléphone : version 2026.12.02.2 ✓",
+    "pied de page téléphone : version 2026.12.02.3 ✓",
     "lien « JawlaDev » → https://jawladev.com/",
     "arabe téléphone : dir=rtl",
     "thème téléphone : dark → light",
     "service worker sans cache enregistré (téléphone)",
     "démo téléphone : fonctions de compte masquées",
-    "démo téléphone : partie contre un bot jouée à la souris jusqu'à la fin de manche",
-    "groupe créé : lien d'invitation /groupes.html?join=AZCEC5",
-    "invité : entré directement dans le groupe via le lien",
-    "journal : score saisi et affiché",
-    "classement : tri par colonne (croissant puis décroissant)"
+    "démo téléphone : partie contre un bot jouée à la souris jusqu'à la fin de manche"
   ],
   "problemes": []
 }
