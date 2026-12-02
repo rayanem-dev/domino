@@ -44,11 +44,17 @@ async function refresh(){await run(async()=>{
  else ST=await api('stats',{id:G.group.id,champ});
  render()})}
 
-const tbl=(h,r)=>`<div class="panel" style="overflow:auto"><table><tr>${h.map((x,i)=>`<th class="${i>1?'n':''}">${tr(x)}</th>`).join('')}</tr>${r.map(row=>`<tr>${row.map((x,i)=>`<td class="${i>1?'n':''}">${x}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}"><small>${tr('Pas encore de partie.')}</small></td></tr>`}</table></div>`;
+let srt={tab:'',col:-1,dir:1};
+const sortBy=c=>{if(srt.tab==tab&&srt.col==c)srt.dir*=-1;else srt={tab,col:c,dir:c==1?1:-1};render()};
+// h : en-têtes ; r : lignes affichées ; raw : valeurs brutes de tri (mêmes indices)
+const tbl=(h,r,raw)=>{let ix=r.map((_,i)=>i);
+ if(raw&&srt.tab==tab&&srt.col>=0)ix.sort((x,y)=>{const a=raw[x][srt.col],b=raw[y][srt.col];return srt.dir*(typeof a=='string'?a.localeCompare(b):a-b)||x-y});
+ const arrow=i=>srt.tab==tab&&srt.col==i?(srt.dir>0?' ▲':' ▼'):'';
+ return `<div class="panel" style="overflow:auto"><table><tr>${h.map((x,i)=>`<th class="${i>1?'n':''}" ${raw?`style="cursor:pointer;user-select:none" onclick="sortBy(${i})" title="${tr('Trier')}"`:''}>${tr(x)}${arrow(i)}</th>`).join('')}</tr>${ix.map(k=>`<tr>${r[k].map((x,i)=>`<td class="${i>1?'n':''}">${x}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${h.length}"><small>${tr('Pas encore de partie.')}</small></td></tr>`}</table></div>`}
 const sg=n=>(n>0?'+':'')+n;
 function body(){
- if(tab=='rank')return tbl(['#','Joueur','J','V','D','%','+/-','Série'],ST.players.map((p,i)=>[i+1,esc(p.name),p.j,p.v,p.d,p.pct+'%',sg(p.diff),p.streak.replace(/^[VD]/,c=>tr(c))]));
- if(tab=='duos')return tbl(['#','Duo','J','V','D','%','+/-'],ST.duos.map((p,i)=>[i+1,esc(p.name),p.j,p.v,p.d,p.pct+'%',sg(p.diff)]));
+ if(tab=='rank')return tbl(['#','Joueur','J','V','D','%','+/-','Série'],ST.players.map((p,i)=>[i+1,esc(p.name),p.j,p.v,p.d,p.pct+'%',sg(p.diff),p.streak.replace(/^[VD]/,c=>tr(c))]),ST.players.map((p,i)=>[i,p.name,p.j,p.v,p.d,p.pct,p.diff,(p.streak[0]=='V'?1:p.streak[0]=='D'?-1:0)*(+p.streak.slice(1)||0)]));
+ if(tab=='duos')return tbl(['#','Duo','J','V','D','%','+/-'],ST.duos.map((p,i)=>[i+1,esc(p.name),p.j,p.v,p.d,p.pct+'%',sg(p.diff)]),ST.duos.map((p,i)=>[i,p.name,p.j,p.v,p.d,p.pct,p.diff]));
  if(tab=='games'){const c=cur(),opts=G.members.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
   const sel=id=>`<select id="${id}">${opts}</select>`;
   const form=G.is_admin&&c&&c.status=='open'?`<div class="panel"><h2>📝 ${tr('Journal : ajouter le score d’une partie')}</h2>
@@ -66,8 +72,9 @@ function render(){const tabs=[['rank','Classement'],['duos','Duos'],['games','�
  $('#app').innerHTML=`<div class="panel"><h1>🏆 ${esc(G.group.name)}</h1>${pub?'<small>'+tr('Statistiques en lecture seule')+'</small>':'<button class="alt" onclick="list()">'+tr('Mes groupes')+'</button>'}
  ${G.is_admin&&!pub?`<button class="cta" onclick="tab='games';render();document.getElementById('sa')&&document.getElementById('sa').scrollIntoView({behavior:'smooth',block:'center'})">📝 ${tr('Saisir un score')}</button>`:''}
  <div class="row"><select onchange="champ=+this.value;refresh()"><option value="0">${tr('Toutes les saisons')}</option>${G.championships.map(c=>`<option value="${c.id}" ${c.id==champ?'selected':''}>${esc(c.name)} (${tr('{n} pts',{n:c.target})}${c.status=='closed'?', '+tr('clos'):''})</option>`).join('')}</select>
- ${G.is_admin?`<button class="alt" onclick="cnew()">${tr('Nouveau championnat')}</button>${champ?`<button class="alt" onclick="run(async()=>{await api('champ_toggle',{id:champ});reload()})">${tr(cur().status=='open'?'Clore':'Rouvrir')}</button>`:''}`:''}</div>
+ ${G.is_admin?`<button class="alt" onclick="cnew()">${tr('Nouveau championnat')}</button>${champ?`<button class="alt" onclick="cdel()">🗑 ${tr('Supprimer')}</button><button class="alt" onclick="run(async()=>{await api('champ_toggle',{id:champ});reload()})">${tr(cur().status=='open'?'Clore':'Rouvrir')}</button>`:''}`:''}</div>
  <div class="row">${tabs.map(t=>`<button class="${t[0]==tab?'':'alt'}" onclick="tab='${t[0]}';render()">${tr(t[1])}</button>`).join('')}</div></div>${body()}`}
+const cdel=()=>{const c=cur();if(c&&confirm(tr('Supprimer le championnat « {n} » et toutes ses parties ?',{n:c.name})))run(async()=>{await api('champ_delete',{id:champ});champ=0;await reload()})};
 async function cnew(){const name=prompt(tr('Nom du championnat'));if(!name)return;const target=+prompt(tr('Points pour gagner une partie'),100)||100;
  await run(async()=>{champ=(await api('champ_create',{id:G.group.id,name,target})).id;await reload()})}
 const madd=()=>run(async()=>{await api('match_add',{champ,a1:+$('#a1').value,a2:+$('#a2').value,b1:+$('#b1').value,b2:+$('#b2').value,score_a:+$('#sa').value,score_b:+$('#sb').value,date:$('#dt').value});await refresh()});

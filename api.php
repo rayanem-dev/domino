@@ -251,6 +251,12 @@ switch ($act) {
     db()->prepare('INSERT INTO championships(group_id,name,target) VALUES(?,?,?)')->execute([$gid, $name, max(20, min(500, (int)($in['target'] ?? 100)))]);
     out(['id' => (int)db()->lastInsertId()]);
 
+  case 'champ_delete': // réservé à l'admin du groupe (créateur du championnat) : supprime aussi ses parties
+    $c = champ((int)$in['id']); needAdmin($c['group_id']); $pdo = db(); $pdo->beginTransaction();
+    $pdo->prepare('DELETE FROM matches WHERE championship_id=?')->execute([$c['id']]);
+    $pdo->prepare('DELETE FROM championships WHERE id=?')->execute([$c['id']]);
+    $pdo->commit(); out(['ok' => 1]);
+
   case 'champ_toggle':
     $c = champ((int)$in['id']); needAdmin($c['group_id']);
     db()->prepare('UPDATE championships SET status=? WHERE id=?')->execute([$c['status'] === 'open' ? 'closed' : 'open', $c['id']]); out(['ok' => 1]);
