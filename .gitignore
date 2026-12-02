@@ -3,3 +3,4 @@ install.lock
 .env
 *.log
 .schema_v2
+tools/kit/_build/

@@ -1,4 +1,4 @@
-/* Captures propres du kit : 6 écrans × (FR + AR), données 100 % fictives (pseudos du jeu d'essai, aucun vrai nom ni photo).
+/* Captures propres du kit : 6 écrans × (FR + AR, + EN pour les documents anglais), données 100 % fictives (pseudos du jeu d'essai, aucun vrai nom ni photo).
    Prérequis : DB=domino_kit PORT=8101 sh tests/e2e/lancer.sh /tmp/domino-kit
    Lancer    : BASE=http://127.0.0.1:8101 NODE_PATH=$(npm root -g) node tools/kit/captures.js
    Sortie    : kit/captures/<fr|ar>-0N-<nom>.png */
@@ -75,12 +75,13 @@ async function shoot(page, nom, h = 800, full = false) {
   await jouerJusque([P[1]], rp, v => v.status === 'game_over', 600);
   const hid = (await view(P[1], rp)).hid;
 
-  for (const lang of ['fr', 'ar']) {
+  for (const lang of ['fr', 'ar', 'en']) {
     const { ctx, page } = await ctxFor(browser, 1, lang);
     // 1 accueil
     await page.goto(BASE + '/'); await page.waitForSelector('#menu:not(.hide)'); await shoot(page, `${lang}-01-accueil`);
     // 2 table de jeu (solo)
     await page.evaluate(c => enter(c), solo); await page.waitForSelector('.bdi .t'); await shoot(page, `${lang}-02-table`, 900, true);
+    await page.locator('.table').screenshot({ path: `${OUT}/${lang}-02-table-seule.png` });
     // 3 équipes
     await page.evaluate(c => enter(c), eq); await page.waitForSelector('.bdi .t'); await shoot(page, `${lang}-03-equipes`, 900, true);
     // 4 championnat : journal (saison + dernières parties) ; 5 classement
