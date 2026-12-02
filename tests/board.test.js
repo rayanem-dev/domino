@@ -15,6 +15,12 @@ for (let g = 0; g < 3000; g++) {
   if (g % 5 == 0) { board.length = 0; for (let i = 0; i < n; i++) board.push(all[i]) }   // un seul bras possible
   const L = layoutBoard(board, K(seed), K); const R = L.t.map(rect);
   for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) if (overlap(R[i], R[j])) { bad++; if (bad < 4) console.log('chevauchement', g, n, i, j) }
-  const ext = Math.max(...L.t.map(o => Math.max(Math.abs(o.x), Math.abs(o.y)) + 62)) * L.fit; worst = Math.max(worst, ext);
+  const ext = Math.max(...L.t.map(o => { const h = Math.abs(Math.round(o.ang / 90)) % 2 === 1; return Math.max(Math.abs(o.x) + (h ? 16 : 31), Math.abs(o.y) + (h ? 31 : 16)) })) * L.fit; worst = Math.max(worst, ext);
 }
-console.log('chevauchements:', bad, '| débord max (px logiques, limite 280):', Math.round(worst));
+console.log('chevauchements:', bad, '| débord max (px logiques, limite 260):', Math.round(worst));
+// fréquence de réduction automatique selon la taille de la chaîne
+for (const n of [10, 14, 18, 22, 28]) { let sh = 0, T = 600;
+  for (let g = 0; g < T; g++) { const all = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) all.push([a, b]); all.sort(() => Math.random() - .5);
+    const board = [all[0]]; for (let i = 1; i < n; i++) Math.random() < .5 ? board.unshift(all[i]) : board.push(all[i]);
+    if (layoutBoard(board, K(all[0]), K).fit < .999) sh++ }
+  console.log(n + ' pièces : réduction dans ' + Math.round(100 * sh / T) + '% des cas') }

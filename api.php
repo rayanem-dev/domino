@@ -251,6 +251,18 @@ switch ($act) {
     db()->prepare('INSERT INTO championships(group_id,name,target) VALUES(?,?,?)')->execute([$gid, $name, max(20, min(500, (int)($in['target'] ?? 100)))]);
     out(['id' => (int)db()->lastInsertId()]);
 
+  case 'member_role': // un admin promeut un membre (avec compte) en admin, ou lui retire ce rôle
+    $gid = (int)$in['id']; needAdmin($gid); $pdo = db();
+    $mid = (int)($in['member'] ?? 0); $role = ($in['role'] ?? '') === 'admin' ? 'admin' : 'member';
+    $q = $pdo->prepare('SELECT * FROM group_members WHERE id=? AND group_id=?'); $q->execute([$mid, $gid]); $m = $q->fetch();
+    if (!$m) fail('Membre introuvable', 404);
+    if ($m['user_id'] === null) fail('Un invité sans compte ne peut pas être admin');
+    if ($role === 'member') {
+      $n = $pdo->prepare("SELECT COUNT(*) FROM group_members WHERE group_id=? AND role='admin'"); $n->execute([$gid]);
+      if ($m['role'] === 'admin' && $n->fetchColumn() <= 1) fail('Il faut au moins un admin');
+    }
+    $pdo->prepare('UPDATE group_members SET role=? WHERE id=?')->execute([$role, $mid]); out(['ok' => 1]);
+
   case 'champ_delete': // réservé à l'admin du groupe (créateur du championnat) : supprime aussi ses parties
     $c = champ((int)$in['id']); needAdmin($c['group_id']); $pdo = db(); $pdo->beginTransaction();
     $pdo->prepare('DELETE FROM matches WHERE championship_id=?')->execute([$c['id']]);

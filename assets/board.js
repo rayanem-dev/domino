@@ -2,7 +2,7 @@
    au bord de la table elle tourne (bras droit vers le bas, bras gauche vers le haut).
    Les doubles sont posés en travers du sens de la chaîne. Nécessite half() et K() définies par la page. */
 (function () {
-  const U = 31, HX = 215, REF = 560;            // U = demi-domino (px logiques) ; HX = limite de pose ; REF = largeur logique de la table
+  const U = 31, HX = 190, REF = 520;            // U = demi-domino (px logiques) ; HX = limite de pose ; REF = largeur logique de la table
   const DIR = { E: [1, 0, 0], S: [0, 1, 90], W: [-1, 0, 180], N: [0, -1, 270] };
   const OPP = { E: 'W', W: 'E', S: 'N', N: 'S' };
 
@@ -30,8 +30,9 @@
     const L = []; for (let i = si - 1; i >= 0; i--) L.push(i);
     arm(board, R, 'E', 'S', a / 2, 0, false, out);                   // vers la droite, ordre normal
     arm(board, L, 'W', 'N', -a / 2, 0, true, out);                   // vers la gauche : demi-faces inversées
-    let m = 1; out.forEach(o => { m = Math.max(m, Math.abs(o.x) + 2 * U, Math.abs(o.y) + 2 * U) });
-    return { t: out, fit: Math.min(1, (REF / 2 - 8) / m) };
+    let m = 1; out.forEach(o => { const h = Math.abs(Math.round(o.ang / 90)) % 2 === 1;   // pièce tournée de 90° : largeur et hauteur échangées
+      m = Math.max(m, Math.abs(o.x) + (h ? 16 : U), Math.abs(o.y) + (h ? U : 16)) });
+    return { t: out, fit: Math.min(1, (REF / 2 - 4) / m) };
   };
 
   // new: tableau des clés nouvelles (ordre de pose) ; rend le balisage du plateau
