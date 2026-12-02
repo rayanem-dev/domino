@@ -1,7 +1,7 @@
 # Kit vitrine — Domino (https://domino.jawladev.com/)
 
 Jeu **gratuit** · version 2026.12.02.1 · contact : domino@jawladev.com et le formulaire de la vitrine https://jawladev.com/ · signature « JawlaDev ».
-Pseudos fictifs uniquement ; aucun téléphone, aucun WhatsApp, aucune adresse gmail, aucun github.io. QR code → https://domino.jawladev.com/.
+Pseudos fictifs uniquement. QR code → https://domino.jawladev.com/. Règles de contenu : voir `CLAUDE.md` (section « Règles produit »).
 
 | Dossier / fichier | Contenu |
 |---|---|
@@ -18,9 +18,4 @@ Pseudos fictifs uniquement ; aucun téléphone, aucun WhatsApp, aucune adresse g
 Les e-mails chargent le logo depuis https://domino.jawladev.com/icon-192.png (visible une fois le site publié).
 
 ## Régénérer
-```bash
-DB=domino_kit PORT=8101 sh tests/e2e/lancer.sh /tmp/domino-kit
-BASE=http://127.0.0.1:8101 NODE_PATH=$(npm root -g) node tools/kit/captures.js      # captures
-NODE_PATH=$(npm root -g) python3 tools/kit/generer.py                                 # documents, visuels, logos, présentations
-python3 tools/kit/controle.py                                                         # contrôle par extraction de texte
-```
+Voir l'en-tête de `tools/kit/captures.js` (captures), puis `python3 tools/kit/generer.py` (documents) et `python3 tools/kit/controle.py` (contrôle par extraction de texte).
