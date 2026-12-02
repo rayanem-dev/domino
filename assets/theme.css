@@ -25,3 +25,48 @@ html[data-theme=classic] .t{background:#f3ecd9;border:1px solid #bfb598;box-shad
 html[data-theme=classic] .t:not(.v) .h:first-child{border-right:1px solid #bfb598}
 html[data-theme=classic] .t.v .h:first-child{border-bottom:1px solid #bfb598}
 html[data-theme=classic] .t i.on{background:#1b1b1b;box-shadow:none}
+
+/* ====== Table ovale, mouvements et ambiance ====== */
+.table{border-radius:50%/44%;padding:2.4rem 4.2rem;min-height:270px;position:relative;overflow:hidden;
+ border:9px solid #2a170a;
+ box-shadow:inset 0 0 0 3px #c9964a99,inset 0 0 90px #000d,0 0 0 3px #7a5230,0 0 0 6px #1b0f06,0 18px 36px #000c}
+.table>*{position:relative;z-index:1}
+html[data-theme=classic] .table{border-color:#4a2e17;box-shadow:inset 0 0 0 3px #c9964a88,inset 0 0 70px #000a,0 0 0 3px #7a5230,0 0 0 6px #1b0f06,0 18px 36px #000c}
+/* poussière dorée qui flotte au-dessus du bois */
+.table::before,.table::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+ background-image:radial-gradient(circle,#f0c878aa 0 1.5px,#0000 2.5px),radial-gradient(circle,#fff3c988 0 1px,#0000 2px);
+ background-size:90px 110px,140px 90px;opacity:.5;animation:dust 22s linear infinite}
+.table::after{background-size:170px 130px,70px 80px;opacity:.3;animation-duration:34s;animation-direction:reverse}
+@keyframes dust{from{background-position:0 0,40px 20px}to{background-position:90px -220px,-100px -180px}}
+/* à ton tour : la table respire en doré */
+.table.mine{animation:mineglow 2.2s ease-in-out infinite}
+@keyframes mineglow{0%,100%{box-shadow:inset 0 0 0 3px #c9964a99,inset 0 0 90px #000d,0 0 0 3px #7a5230,0 0 0 6px #1b0f06,0 18px 36px #000c}
+ 50%{box-shadow:inset 0 0 0 3px #f0c878,inset 0 0 90px #000d,0 0 0 3px #b98a4a,0 0 22px 8px #f0c87866,0 18px 36px #000c}}
+.pl.turn{animation:turnpulse 1.6s ease-in-out infinite}
+@keyframes turnpulse{50%{box-shadow:0 0 14px #f0c87888;transform:translateY(-2px)}}
+/* pièces posées : légère irrégularité faite main */
+.table .t{transform:rotate(var(--r,0deg));transition:transform .2s}
+.table .t.drop{animation:drop .7s cubic-bezier(.2,.8,.3,1) var(--d,0s) backwards}
+@keyframes drop{
+ 0%{opacity:0;transform:translateY(-140px) rotate(calc(var(--r,0deg) - 28deg)) scale(1.6);box-shadow:0 40px 30px #000a}
+ 55%{opacity:1;transform:translateY(0) rotate(var(--r,0deg)) scale(.94)}
+ 70%{transform:translateY(-6px) rotate(var(--r,0deg)) scale(1.04);box-shadow:0 0 0 0 #f0c878cc}
+ 100%{transform:translateY(0) rotate(var(--r,0deg)) scale(1);box-shadow:0 0 0 18px #f0c87800}}
+/* main : distribution, survol et pièces jouables qui respirent */
+.hand .t{transition:transform .18s,box-shadow .18s}
+.hand .t.deal{animation:deal .55s cubic-bezier(.2,.8,.3,1) var(--d,0s) backwards}
+@keyframes deal{0%{opacity:0;transform:translateY(-90px) rotate(-20deg) scale(.7)}100%{opacity:1;transform:none}}
+.hand .t.ok{animation:okpulse 1.8s ease-in-out infinite}
+@keyframes okpulse{50%{box-shadow:0 0 18px #f0c878cc,0 5px 8px #000a}}
+.hand .t.ok:hover{transform:translateY(-12px) rotate(-3deg) scale(1.08);animation:none;box-shadow:0 0 22px #f0c878,0 12px 14px #000a}
+.hand .t.sel{transform:translateY(-16px) scale(1.1);box-shadow:0 0 24px #fff,0 12px 14px #000a}
+button{transition:transform .12s,filter .15s}button:active{transform:scale(.95)}button:hover{filter:brightness(1.12)}
+/* lanterne : lueur chaude qui vacille doucement derrière tout */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(600px 420px at 18% 8%,#ffb34733,#0000 70%),radial-gradient(520px 380px at 85% 92%,#ffb34726,#0000 70%);animation:lantern 7s ease-in-out infinite}
+@keyframes lantern{0%,100%{opacity:.55}30%{opacity:1}55%{opacity:.7}80%{opacity:.95}}
+#fxbar{position:fixed;bottom:12px;inset-inline-start:12px;display:flex;gap:6px;z-index:50}
+#fxbar button{width:42px;height:42px;border-radius:50%;padding:0;font-size:1.15rem;background:#1d120acc}
+@media(max-width:640px){.table{padding:1.6rem 2rem;border-width:6px;min-height:220px}}
+@media(prefers-reduced-motion:reduce){.table::before,.table::after,.table.mine,.pl.turn,.hand .t.ok,body::before,.table .t.drop,.hand .t.deal{animation:none!important}}
+.hand{align-items:flex-start}
