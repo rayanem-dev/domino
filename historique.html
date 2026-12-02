@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Domino · Historique</title>
+<style>
+:root{--felt:#14382c;--felt2:#0e2a21;--brass:#d6a84a;--txt:#efe9d8;--mute:#a9b8ae}
+*{box-sizing:border-box}body{margin:0;background:var(--felt2);color:var(--txt);font:16px/1.45 system-ui,sans-serif}
+h1,h2{font-family:Georgia,serif;margin:0 0 .6rem}main{max-width:860px;margin:0 auto;padding:1rem}
+button,select,input{font:inherit;border-radius:8px;border:1px solid #3d6a58;background:var(--felt);color:var(--txt);padding:.5rem .8rem}
+button{cursor:pointer;background:var(--brass);color:#2a1f08;border:0;font-weight:600}button.alt{background:transparent;color:var(--txt);border:1px solid #3d6a58}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}a{color:var(--brass)}small{color:var(--mute)}
+.panel{background:var(--felt);border-radius:14px;padding:1rem;margin-bottom:1rem}.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
+table{border-collapse:collapse;width:100%}th,td{padding:.4rem .5rem;text-align:left;border-bottom:1px solid #2c5446;white-space:nowrap}th{color:var(--mute);font-weight:500}
+td.n,th.n{text-align:right}tr:first-child td{font-weight:700;color:var(--brass)}.sc{width:70px}
+
+:root{--ivory:#f3ecd9;--ink:#1b1b1b}
+.t{display:inline-flex;background:var(--ivory);border-radius:6px;border:1px solid #bfb598;box-shadow:0 2px 0 #00000055}
+.t.v{flex-direction:column}.t .h{width:30px;height:30px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:4px}
+.t:not(.v) .h:first-child{border-right:1px solid #bfb598}.t.v .h:first-child{border-bottom:1px solid #bfb598}
+.t i{border-radius:50%;margin:1px}.t i.on{background:var(--ink)}.t.ok{outline:2px solid var(--brass);transform:translateY(-4px)}.t.sm{transform:scale(.6);margin:-6px}
+.table{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center}
+input[type=range]{width:100%;padding:0}</style>
+<link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><meta name="theme-color" content="#2a1a10">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'ancien'}catch(e){document.documentElement.dataset.theme='ancien'}</script>
+<script src="assets/i18n.js"></script>
+<link rel="stylesheet" href="assets/theme.css">
+</head><body><main id="app"></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(a,d={}){const r=await fetch('api.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a,...d})});
+ const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error||'Erreur'),{status:r.status});return j}
+const run=async f=>{try{await f()}catch(e){alert(tr(e.message))}};
+const PIP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const half=n=>'<div class="h">'+[...Array(9).keys()].map(i=>`<i class="${PIP[n].includes(i)?'on':''}"></i>`).join('')+'</div>';
+const tile=(a,b,c='')=>`<div class="t ${a==b?'v':''} ${c}">${half(a)}${half(b)}</div>`;
+const SPEEDS=[0.5,1,2,4,8,16];
+let G=null,steps=[],starts=[],pos=0,speed=1,playing=false,timer=null,hands=true;
+const nm=i=>esc(G.players[i].name),team=()=>G.mode=='team';
+const fdate=d=>new Date(d.replace(' ','T')).toLocaleString(LANG());
+function stop(){playing=false;clearTimeout(timer)}
+
+async function boot(){stop();G=null;const me=(await api('me')).user;
+ if(!me){$('#app').innerHTML=`<div class="panel"><p>${tr('Connecte-toi d’abord sur')} <a href="index.html">${tr('la page du jeu')}</a>.</p></div>`;return}
+ const id=+new URLSearchParams(location.search).get('id');id?open_(id):list()}
+async function list(){stop();G=null;history.replaceState(null,'',location.pathname);
+ await run(async()=>{const j=await api('history_list');
+  $('#app').innerHTML=`<div class="panel"><h1>${tr('Historique des parties')}</h1><a href="index.html">${tr('Retour au jeu')}</a></div>`+
+   (j.games.map(card).join('')||`<div class="panel"><small>${tr('Aucune partie enregistrée.')}</small></div>`)})}
+function card(g){const t=g.mode=='team',names=g.players.map(p=>esc(p.name));
+ const sc=t?`${tr('Équipe A')} <b>${g.scores[0]}</b> – <b>${g.scores[1]}</b> ${tr('Équipe B')}`:names.map((n,i)=>`${n} <b>${g.scores[i]}</b>`).join(' · ');
+ const w=g.winner===null?'':t?tr(g.winner==1?'Équipe B':'Équipe A'):names[g.winner];
+ return `<div class="panel"><div class="row"><b>${fdate(g.ended_at)}</b><small>${t?tr('Par équipes 2 contre 2'):tr('Individuel')} · ${tr(g.draw?'avec pioche':'bloqué')}${g.solo?' · '+tr('Solo (bots)'):''} · ${tr('{n} manches',{n:g.rounds})}</small></div>
+ <p>${sc}</p><div class="row"><small>${tr('Vainqueur')} : <b>${w}</b></small><button onclick="open_(${g.id})">${tr('Revoir')}</button></div></div>`}
+
+async function open_(id){await run(async()=>{G=await api('history_get',{id});steps=[];starts=[];
+ G.rounds.forEach((R,r)=>{starts.push(steps.length);steps.push({r,e:-1});R.ev.forEach((_,e)=>steps.push({r,e}));if(R.end)steps.push({r,e:R.ev.length})});
+ pos=0;speed=1;stop();history.replaceState(null,'','?id='+id);layout();upd()})}
+
+// Reconstitue la table et les mains après le coup e de la manche r.
+function stateAt(s){const R=G.rounds[s.r],hs=R.hands.map(h=>h.map(t=>t.slice()));let board=[],ends=null,last=-1,draws=0;
+ for(let k=0;k<=Math.min(s.e,R.ev.length-1);k++){const x=R.ev[k];
+  if(x[0]=='p'){const seat=x[1],a=x[2],b=x[3],side=x[4],h=hs[seat],i=h.findIndex(t=>t[0]==a&&t[1]==b);if(i>=0)h.splice(i,1);
+   if(!board.length){board=[[a,b]];ends=[a,b];last=0}
+   else if(side=='L'){const e=ends[0],o=a==e?b:a;board.unshift([o,e]);ends[0]=o;last=0}
+   else{const e=ends[1],o=a==e?b:a;board.push([e,o]);ends[1]=o;last=board.length-1}}
+  else if(x[0]=='d'){hs[x[1]].push([x[2],x[3]]);draws++}}
+ const prev=s.r?G.rounds[s.r-1].end.scores:G.scores.map(()=>0);
+ return {hands:hs,board,last,draws,sc:s.e>=R.ev.length&&R.end?R.end.scores:prev}}
+
+function viewHTML(){const s=steps[pos],R=G.rounds[s.r],st=stateAt(s),t=team(),n=G.players.length;
+ const over=s.e>=R.ev.length,lastRound=s.r==G.rounds.length-1,actor=s.e>=0&&!over?R.ev[s.e][1]:-1;let evt;
+ if(s.e<0)evt=tr('Distribution');
+ else if(over){const E=R.end;evt=E.win===null?tr('Égalité, personne ne marque.'):tr('{n} gagne la manche : +{p} points',{n:t?tr(E.win?'Équipe B':'Équipe A'):nm(E.win),p:E.points})+(E.blocked?' '+tr('(partie bloquée)'):'');
+  if(lastRound)evt+=' — '+tr('Partie terminée : {n} gagne',{n:t?tr(G.winner?'Équipe B':'Équipe A'):nm(G.winner)})}
+ else{const x=R.ev[s.e];evt=nm(x[1])+' '+(x[0]=='p'?tr('a posé')+' '+x[2]+'-'+x[3]:x[0]=='d'?tr('a pioché'):tr('passe'))}
+ const sc=t?`${tr('Équipe A')} <b>${st.sc[0]}</b> · ${tr('Équipe B')} <b>${st.sc[1]}</b>`:G.players.map((p,i)=>`${esc(p.name)} <b>${st.sc[i]}</b>`).join(' · ');
+ const hh=G.players.map((p,i)=>`<div class="row"><b${i==actor?' style="color:var(--brass)"':''}>${esc(p.name)}</b>${t?`<small>${tr(i%2?'Équipe B':'Équipe A')}</small>`:''}${hands?st.hands[i].map(x=>tile(x[0],x[1],'sm')).join(''):`<small>${tr('{n} dominos',{n:st.hands[i].length})}</small>`}</div>`).join('');
+ return `<div class="panel"><p><small>${tr('Manche {a}/{b}',{a:s.r+1,b:G.rounds.length})}${G.draw?' · '+tr('pioche : {n}',{n:Math.max(0,28-7*n-st.draws)}):''}</small> · ${sc}</p>
+ <div class="table">${st.board.map((x,i)=>tile(x[0],x[1],i==st.last?'ok':'')).join('')||'<small>'+tr('Table vide')+'</small>'}</div>
+ <p><b>${evt}</b></p>${hh}</div>`}
+
+function layout(){$('#app').innerHTML=`<div class="panel"><h1>${tr('Partie du {d}',{d:fdate(G.ended_at)})}</h1><div class="row"><button class="alt" onclick="list()">${tr('Retour à l’historique')}</button><a href="index.html">${tr('Retour au jeu')}</a></div></div>
+ <div id="view"></div>
+ <div class="panel"><input id="sl" type="range" min="0" max="${steps.length-1}" value="${pos}" oninput="go(+this.value)">
+ <div class="row"><button class="alt" onclick="rnd(-1)" title="${tr('Manche précédente')}">⏮</button><button class="alt" onclick="go(pos-1)">◀</button>
+ <button id="pp" onclick="toggle()"></button><button class="alt" onclick="go(pos+1)">▶</button><button class="alt" onclick="rnd(1)" title="${tr('Manche suivante')}">⏭</button></div>
+ <div class="row"><small>${tr('Vitesse')}</small>${SPEEDS.map(v=>`<button class="spd" data-s="${v}" onclick="setSpeed(${v})">x${v}</button>`).join('')}
+ <label><input type="checkbox" ${hands?'checked':''} onchange="hands=this.checked;upd()"> ${tr('Voir les mains')}</label></div></div>`}
+function upd(){$('#view').innerHTML=viewHTML();$('#sl').value=pos;$('#pp').textContent=(playing?'⏸ '+tr('Pause'):'▶ '+tr('Lecture'));
+ document.querySelectorAll('.spd').forEach(b=>b.className='spd '+(+b.dataset.s==speed?'':'alt'))}
+function go(i){pos=Math.max(0,Math.min(steps.length-1,i));upd()}
+function rnd(d){go(starts[Math.max(0,Math.min(G.rounds.length-1,steps[pos].r+d))])}
+function setSpeed(v){speed=v;upd();if(playing)tick()}
+function toggle(){if(playing)stop();else{if(pos>=steps.length-1)pos=0;playing=true;tick()}upd()}
+function delay(){const s=steps[pos];return(s.e<0||s.e>=G.rounds[s.r].ev.length?2000:1000)/speed}
+function tick(){clearTimeout(timer);if(!playing)return;timer=setTimeout(()=>{if(pos>=steps.length-1){stop();upd();return}go(pos+1);tick()},delay())}
+boot();
+document.addEventListener('langchange',()=>{G?(layout(),upd()):boot()});
+</script></body></html>

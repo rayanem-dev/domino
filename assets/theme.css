@@ -1,0 +1,27 @@
+/* Thème « bois sculpté » (défaut) et « ivoire classique » : html[data-theme] */
+:root{--felt:#2a1b11;--felt2:#140c07;--brass:#d3a24f;--txt:#f1e6d0;--mute:#b9a98f;--line:#6b4a2b}
+body{background:linear-gradient(rgba(14,8,4,.74),rgba(14,8,4,.9)),url(fond.jpg) center/cover fixed #140c07;color:var(--txt)}
+h1,h2{color:#f6e7c4;text-shadow:0 1px 0 #000a}a{color:var(--brass)}
+.ar{font-family:'Amiri','Scheherazade New','Noto Naskh Arabic','Traditional Arabic',serif;color:var(--brass);font-weight:400;margin-inline-start:.5rem;font-size:.9em}
+.panel,.card{background:linear-gradient(160deg,#2f1f13ee,#1a1009ee);border:1px solid #c9964a44;box-shadow:0 10px 26px #0009;backdrop-filter:blur(3px)}
+.card.feat{border-color:var(--brass);box-shadow:0 10px 26px #0009,0 0 0 1px #d3a24f55}
+.pl{background:#1a1009cc}
+select,input{background:#1d120a;border:1px solid var(--line);color:var(--txt)}button.alt{border:1px solid var(--line)}
+.chips span{border-color:var(--line);background:#1d120a99}.chips input:checked+span{background:var(--brass);border-color:var(--brass);color:#2a1808}
+th,td{border-bottom-color:#4a3320}
+/* Table de jeu : bois + étoile mauresque + liseré doré */
+.table{min-height:220px;padding:1.4rem;border:5px solid #2a170a;border-radius:18px;
+ background:radial-gradient(ellipse at center,#0000 35%,#000b 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg fill='none' stroke='%23d3a24f' stroke-opacity='.17' stroke-width='1.5'%3E%3Crect x='40' y='40' width='60' height='60'/%3E%3Crect x='40' y='40' width='60' height='60' transform='rotate(45 70 70)'/%3E%3Ccircle cx='70' cy='70' r='11'/%3E%3C/g%3E%3C/svg%3E") center/140px,url(bois.jpg) center/cover;
+ box-shadow:inset 0 0 0 3px #c9964a66,inset 0 0 70px #000c,0 12px 30px #000b}
+/* Pièces : bois sculpté, pastilles creusées */
+.t{background:repeating-linear-gradient(92deg,#ffffff0a 0 2px,#0000 2px 5px),linear-gradient(150deg,#a2703f,#6c4325 60%,#59351a);border:1px solid #2a1608;border-radius:7px;
+ box-shadow:inset 0 1px 0 #ffffff33,inset 0 -2px 3px #0007,0 3px 0 #1a0d05,0 5px 8px #000a}
+.t:not(.v) .h:first-child{border-right:2px groove #3a2210}.t.v .h:first-child{border-bottom:2px groove #3a2210}
+.t i.on{background:radial-gradient(circle at 35% 30%,#4a2e18,#120804);box-shadow:inset 0 1px 2px #000,0 1px 0 #ffffff40}
+.t.ok{outline-color:#f0c878;box-shadow:0 0 12px #f0c87899,0 5px 8px #000a}
+/* Variante classique : ivoire sur feutre vert */
+html[data-theme=classic] .table{background:radial-gradient(#1b4e3d,#0e2a21);box-shadow:inset 0 0 0 3px #c9964a55,inset 0 0 50px #0009,0 12px 30px #000b}
+html[data-theme=classic] .t{background:#f3ecd9;border:1px solid #bfb598;box-shadow:0 2px 0 #00000055,0 4px 6px #0007}
+html[data-theme=classic] .t:not(.v) .h:first-child{border-right:1px solid #bfb598}
+html[data-theme=classic] .t.v .h:first-child{border-bottom:1px solid #bfb598}
+html[data-theme=classic] .t i.on{background:#1b1b1b;box-shadow:none}
