@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "(^config\.php$|^config\.example\.php$|\.sql$|\.md$|^db\.php$|^DominoGame\.php$|^\.git)">
+  Require all denied
+</FilesMatch>

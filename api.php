@@ -11,7 +11,12 @@ session_set_cookie_params(['lifetime' => 86400 * 30, 'path' => '/', 'secure' => 
 session_start();
 header('Content-Type: application/json; charset=utf-8');
 
-$in = array_merge($_GET, json_decode(file_get_contents('php://input'), true) ?: []);
+// Anti-CSRF : uniquement POST, corps JSON (pas de paramètres d'URL), même origine.
+header('X-Content-Type-Options: nosniff');
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { http_response_code(405); echo json_encode(['error' => 'Méthode non autorisée']); exit; }
+if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'application/json') !== 0) { http_response_code(415); echo json_encode(['error' => 'JSON requis']); exit; }
+$in = json_decode(file_get_contents('php://input'), true);
+if (!is_array($in)) $in = [];
 $act = $in['action'] ?? '';
 $code = strtoupper(trim($in['code'] ?? ''));
 
