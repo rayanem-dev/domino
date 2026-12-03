@@ -121,8 +121,9 @@ function buildStats($gid, $cid) {
 
 switch ($act) {
   case 'config':
-    $ice = [['urls' => 'stun:stun.l.google.com:19302']];
-    if (defined('TURN_URL') && TURN_URL) $ice[] = ['urls' => TURN_URL, 'username' => TURN_USER, 'credential' => TURN_PASS];
+    $ice = [['urls' => ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478']]];
+    // TURN (relais) : une ou plusieurs adresses séparées par des virgules, ex. 'turn:turn.exemple.com:3478,turns:turn.exemple.com:443?transport=tcp'
+    if (defined('TURN_URL') && TURN_URL) $ice[] = ['urls' => array_values(array_filter(array_map('trim', explode(',', TURN_URL)))), 'username' => TURN_USER, 'credential' => TURN_PASS];
     out(['google_client_id' => GOOGLE_CLIENT_ID, 'ice' => $ice]);
   case 'me': out(['user' => me()]);
   case 'logout': session_destroy(); out(['ok' => 1]);

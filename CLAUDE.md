@@ -32,6 +32,7 @@ php tests/sim.php            # 1200 parties simulées (moteur)
 node tests/board.test.js     # chenille : aucun chevauchement
 node tests/version.test.js   # contrat vitrine
 sh tests/e2e/lancer.sh && NODE_PATH=$(npm root -g) node tests/e2e/parcours.js   # parcours complet dans un navigateur
+NODE_PATH=$(npm root -g) node tests/e2e/vocal.js 3   # vocal automatique (micro simulé)
 ```
 Le parcours (Playwright + MariaDB locale, utilisateurs fictifs) vérifie : accueil, démo sans compte, solo contre bots, salle à 2, équipes 2 contre 2, groupes + invitation par lien, championnat, journal, classement, historique/replay, FR/AR/EN × bois/ivoire × clair/sombre × téléphone/ordinateur. **Critère : zéro erreur JavaScript, zéro appel API refusé (HTTP ≥ 400).**
 

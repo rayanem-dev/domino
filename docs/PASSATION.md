@@ -41,6 +41,14 @@ Tables : `users`, `rooms` (état JSON + version), `room_players`, `dgroups`, `gr
 - cPanel : sous-domaine + HTTPS (AutoSSL), PHP ≥ 7.4 avec `pdo_mysql` et `curl`, base MySQL dédiée, cron quotidien `cleanup.php`, adresse **domino@jawladev.com** créée (contact public et expéditeur `noreply@`).
 - Google Cloud Console : ID client OAuth « Application Web », origine JavaScript autorisée `https://domino.jawladev.com`.
 
+### Vocal : serveur relais TURN (indispensable sur les réseaux mobiles)
+Le vocal est du WebRTC en maillage, **automatique** dès qu'une salle compte 2 joueurs humains (chacun peut couper son micro ou quitter ; s'il quitte il n'est plus rejoint). Sur Wi-Fi ou réseaux simples la connexion directe (STUN) suffit. Sur 4G/5G (NAT « symétrique », CGNAT) ou derrière certains pare-feu elle échoue : le joueur voit « connexion… » puis « réseau bloqué ». La solution est un serveur **TURN** (relais audio). Sans en héberger un soi-même (coturn), un compte gratuit chez un fournisseur TURN (Metered, Cloudflare Realtime…) donne une adresse et des identifiants. Les saisir dans `config.php` sur le serveur (ou dans le formulaire de `install.php`) :
+```php
+define('TURN_URL', 'turn:EXEMPLE.net:80,turn:EXEMPLE.net:443?transport=tcp,turns:EXEMPLE.net:443?transport=tcp'); // plusieurs adresses séparées par des virgules
+define('TURN_USER', '…'); define('TURN_PASS', '…');
+```
+Aucun redéploiement : `config.php` n'est jamais écrasé. Test local : `node tests/e2e/vocal.js 3` (micro simulé).
+
 ## 6. Points de vigilance
 - **Ne jamais modifier** `assets/basdepage.js`, `assets/boutoninstaller.js`, `sw.js` (copies de `lib`).
 - Un salon en attente n'a pas encore de `rec` : toute lecture de l'état doit supposer ce cas (bogue corrigé le 2 décembre, test `tests/lobby.php`).
