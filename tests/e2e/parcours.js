@@ -115,12 +115,21 @@ async function sansDebordement(page, ou) {
     await p1.locator('input[name=max][value="2"]').check({ force: true });
     await p1.locator('button[onclick="create()"]').click(); await p1.waitForSelector('.code');
     const code = (await p1.locator('.code').innerText()).trim();
-    await p2.fill('#jc', code); await p2.locator('button[onclick="join()"]').click(); await p2.waitForSelector('.code, .table');
+    // boutons d'invitation dans le salon
+    const wa = await p1.locator('a[href^="https://wa.me/"]').getAttribute('href');
+    (await p1.locator('button:has-text("Copier le lien")').count() && decodeURIComponent(wa).includes('?room=' + code) && await p1.locator('a[href^="mailto:"]').count())
+      ? ok('salon : boutons Copier le lien / Partager / WhatsApp / E-mail avec le lien ?room=' + code) : ko('salon : boutons d\'invitation absents ou lien incorrect');
+    // un invité NON connecté ouvre le lien → bandeau, connexion, puis entrée directe dans la salle
+    const inv = await contexte(browser, { n: 0, label: 'invité-lien' });
+    await inv.page.goto(BASE + '/?room=' + code); await inv.page.waitForSelector('#roomnote:not(.hide)');
+    ok('lien d\'invitation : bandeau « tu es invité à rejoindre la salle » affiché avant la connexion');
+    await inv.page.request.get(`${BASE}/login.php?u=2`); await inv.page.goto(BASE + '/');
+    await inv.page.waitForSelector('.code', { timeout: 15000 }); ok('lien d\'invitation : après connexion, entrée directe dans la salle ' + code);
     await sleep(2000);
     await p1.locator('button[onclick="act(\'start\')"]').click(); await sleep(1500);
-    const f = await jouerManche([p1, p2], 120);
+    const f = await jouerManche([p1, inv.page], 120);
     f ? ok(`salle à 2 joueurs ${code} : manche jouée à la souris`) : ko('salle à 2 : manche non terminée');
-    await p1.screenshot({ path: `${OUT}/04-salle-2.png` });
+    await p1.screenshot({ path: `${OUT}/04-salle-2.png` }); await inv.ctx.close();
     // équipes 2 contre 2
     await p1.locator('button[onclick="menu()"]').click(); await p1.waitForSelector('#menu:not(.hide)');
     await p1.locator('input[name=mode][value="team"]').check({ force: true });
