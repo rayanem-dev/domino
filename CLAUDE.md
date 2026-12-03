@@ -49,6 +49,7 @@ Le parcours (Playwright + MariaDB locale, utilisateurs fictifs) vérifie : accue
 - Le jeu est **gratuit** (aucun achat, aucune mise).
 
 ## Kit vitrine
+**Règle du propriétaire : ne PAS régénérer le kit (captures, manuels, présentations, flyers, visuels) à chaque correctif. On corrige d'abord tout le code ; le kit se refait une seule fois, à la fin, sur demande explicite.** (Les textes du kit peuvent être mis à jour à ce moment-là, y compris ce qui a changé depuis la dernière génération : invitation de salle par lien, vocal automatique, pièces plus grandes, icône.)
 `kit/` (voir `kit/LISEZMOI.md`) : présentation PowerPoint, manuels PDF, flyer A5, dépliant A4, e-mails HTML, captures, logo, texte de fiche, visuels réseaux sociaux. Régénérer avec `python3 tools/kit/generer.py` après un changement visible du jeu.
 
 ## Voir aussi
