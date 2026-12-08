@@ -1,0 +1,91 @@
+{
+ "versions": [
+  {
+   "version": "2026.12.03.2",
+   "date": "2026-12-03",
+   "fr": [
+    "Le vocal se connecte tout seul dès que vous êtes plusieurs dans une salle ; chacun peut couper son micro ou quitter.",
+    "Panneau vocal plus compact, qui ne cache plus vos pièces."
+   ],
+   "en": [
+    "Voice connects by itself as soon as several of you are in a room; anyone can mute their mic or leave.",
+    "A more compact voice panel that no longer hides your tiles."
+   ],
+   "ar": [
+    "يتصل الصوت تلقائياً بمجرد وجود عدة لاعبين في الغرفة، ويمكن لكل واحد كتم ميكروفونه أو المغادرة.",
+    "لوحة صوت أصغر لم تعد تحجب قطعك."
+   ]
+  },
+  {
+   "version": "2026.12.03.1",
+   "date": "2026-12-03",
+   "fr": [
+    "Invitez un ami dans votre salle avec un lien à copier, partager ou envoyer par e-mail : il entre directement dans la partie après sa connexion."
+   ],
+   "en": [
+    "Invite a friend to your room with a link to copy, share or send by email: they go straight into the game after signing in."
+   ],
+   "ar": [
+    "ادعُ صديقاً إلى غرفتك برابط تنسخه أو تشاركه أو ترسله بالبريد: يدخل المباراة مباشرة بعد تسجيل دخوله."
+   ]
+  },
+  {
+   "version": "2026.12.02.4",
+   "date": "2026-12-02",
+   "fr": [
+    "Les pièces sont plus grandes sur la table, surtout sur téléphone.",
+    "En arabe, les boutons son et thème ne se superposent plus aux sélecteurs de langue."
+   ],
+   "en": [
+    "Tiles are larger on the table, especially on phones.",
+    "In Arabic, the sound and theme buttons no longer overlap the language selectors."
+   ],
+   "ar": [
+    "القطع أكبر على الطاولة، خصوصاً على الهاتف.",
+    "في العربية لم تعد أزرار الصوت والمظهر تتداخل مع مفاتيح اللغة."
+   ]
+  },
+  {
+   "version": "2026.12.02.3",
+   "date": "2026-12-02",
+   "fr": [
+    "Nouvelle icône : un domino en bois ancien abîmé, plus vrai que nature."
+   ],
+   "en": [
+    "New icon: an old, weathered wooden domino that looks real."
+   ],
+   "ar": [
+    "أيقونة جديدة: دومينو من الخشب العتيق المتضرر يبدو حقيقياً."
+   ]
+  },
+  {
+   "version": "2026.12.02.2",
+   "date": "2026-12-02",
+   "fr": [
+    "Logo plus épuré."
+   ],
+   "en": [
+    "A cleaner logo."
+   ],
+   "ar": [
+    "شعار أبسط وأنقى."
+   ]
+  },
+  {
+   "version": "2026.12.02.1",
+   "date": "2026-12-02",
+   "fr": [
+    "Essayez Domino sans compte : une partie contre des bots en un clic.",
+    "Application installable, en français, anglais et arabe, en mode clair ou sombre."
+   ],
+   "en": [
+    "Try Domino without an account: a game against bots in one click.",
+    "Installable app, in French, English and Arabic, in light or dark mode."
+   ],
+   "ar": [
+    "جرّب دومينو دون حساب: مباراة ضد الروبوتات بنقرة واحدة.",
+    "تطبيق قابل للتثبيت، بالفرنسية والإنجليزية والعربية، بوضع فاتح أو داكن."
+   ]
+  }
+ ]
+}

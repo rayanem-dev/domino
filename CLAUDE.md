@@ -14,7 +14,7 @@ Jeu de domino multijoueur **gratuit** de JawlaDev, présenté sur la vitrine htt
 
 ## Version (contrat avec la vitrine)
 - Format **`AAAA.MM.JJ.n`** (ex. `2026.12.02.1`). `version.json` (`{"version":"…"}`) est **toujours égal à la version affichée** dans le pied de page (`var VERSION` de `assets/pied.js`).
-- Changer la version avec **`node tools/version.js`** (met les deux fichiers à jour), puis ajouter l'entrée dans `nouveautes.html` (3 langues). `node tests/version.test.js` échoue si elles divergent.
+- Changer la version avec **`node tools/version.js`** (met les deux fichiers à jour), puis ajouter l'entrée **en tête de `tools/journal.json`** (1 ou 2 phrases courtes pour un client, FR / EN / AR, aucun détail technique) et lancer **`node tools/nouveautes.js`** : il génère `nouveautes.json` (notes publiques lues par la vitrine, 20 versions au plus, la plus récente en premier, **même numéro que `version.json`**) et `nouveautes.html`. `node tests/version.test.js` échoue si l'un diverge ; le déploiement régénère aussi `nouveautes.json` depuis le journal. `nouveautes.json` doit répondre 200 (non refusé par `.htaccess`) ; pas besoin de CORS.
 
 ## Thèmes (ne pas confondre)
 - `html[data-theme="light|dark"]` : mode clair / sombre, posé par `basdepage` (bascule soleil/lune en bas à droite).

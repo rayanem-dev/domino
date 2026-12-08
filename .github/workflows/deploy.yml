@@ -31,6 +31,8 @@ jobs:
         run: |
           if [ -z "$FTP_DIR" ]; then echo "::error::FTP_DIR est vide : indiquer le dossier du sous-domaine (variable ou secret)"; exit 1; fi
       - uses: actions/checkout@v4
+      - name: Notes de version publiques (nouveautes.json depuis le journal)
+        run: node tools/nouveautes.js
       - name: Envoi FTP vers domino.jawladev.com
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
