@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.18.1",
+   "date": "2026-12-18",
+   "fr": [
+    "Un bandeau « Installer » vous propose d'ajouter Domino à votre écran d'accueil, tant que ce n'est pas fait."
+   ],
+   "en": [
+    "An “Install” banner offers to add Domino to your home screen, until you have done it."
+   ],
+   "ar": [
+    "شريط «تثبيت» يقترح عليك إضافة دومينو إلى شاشتك الرئيسية، إلى أن تفعل ذلك."
+   ]
+  },
+  {
    "version": "2026.12.03.2",
    "date": "2026-12-03",
    "fr": [

@@ -186,6 +186,7 @@ async function sansDebordement(page, ou) {
     await page.goto(BASE + '/historique.html'); await page.waitForSelector('button[onclick^="open_"]');
     await page.locator('button[onclick^="open_"]').first().click(); await page.waitForSelector('#pp');
     await page.locator('#pp').click(); await sleep(800); await page.locator('.spd[data-s="16"]').click(); await sleep(1500);
+    await page.evaluate(() => { stop(); go(Math.max(2, Math.floor(steps.length * 0.6))); }); await sleep(600);   // lecture testée ci-dessus ; la vérification du plateau ne dépend pas de la durée de la partie
     (await page.locator('.bdi .t').count()) > 0 ? ok('historique : replay lu à x16, plateau en chenille') : ko('replay sans plateau');
     await page.screenshot({ path: `${OUT}/07-replay.png` });
     await ctx.close();

@@ -118,3 +118,7 @@ html[data-theme=light] #help h3{color:#8a5a1a}
 html[data-theme=light] body::before{opacity:.25}
 html[data-theme=light] .table .t{box-shadow:inset 0 1px 0 #ffffff33,inset 0 -2px 3px #0007,0 3px 0 #1a0d05,0 5px 8px #000a}
 html[data-theme=light] .chatlog{background:#fff6e4}
+
+/* Bandeau « Installer » (brique boutoninstaller 1.1.1, couleurs Domino) */
+:root{--bi-main:#3a2412;--bi-accent2:#8a5a1a}
+.bi-banner{margin-block:.5rem;margin-inline:.6rem 3.9rem;position:relative;z-index:5}   /* laisse la place au bouton « ? » fixe */

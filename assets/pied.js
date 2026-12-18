@@ -1,7 +1,7 @@
 /* Pied de page JawlaDev (brique lib/basdepage, copiée telle quelle dans assets/basdepage.js) + bouton Installer (lib/boutoninstaller).
    Configuration unique pour toutes les pages de Domino. La version ci-dessous DOIT toujours être égale à version.json (tests/version.test.js). */
 (function () {
-  var VERSION = '2026.12.03.2';
+  var VERSION = '2026.12.18.1';
   var CR = { fr: '© 2026 JawlaDev — Tous droits réservés', en: '© 2026 JawlaDev — All rights reserved', ar: '© 2026 JawlaDev — جميع الحقوق محفوظة' };
   function go() {
     var lang = window.LANG ? window.LANG() : 'fr';
@@ -25,7 +25,8 @@
       cle: 'dom',
       t: function (x) { return window.tr ? window.tr(x) : x; }
     });
-    if (window.BoutonInstaller) BoutonInstaller.monter({ cible: '#ibar', langue: lang, serviceWorker: 'sw.js' });
+    // Règle JawlaDev : application non installée = bandeau « Installer » toujours visible (sans croix) ; installée (standalone) = disparaît.
+    if (window.BoutonInstaller) BoutonInstaller.monter({ mode: 'bandeau', nom: 'Domino', icone: 'icon-192.png', langue: lang, serviceWorker: 'sw.js' });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
