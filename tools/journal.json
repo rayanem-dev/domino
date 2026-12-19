@@ -1,5 +1,18 @@
 [
  {
+  "version": "2026.12.19.2",
+  "date": "2026-12-19",
+  "fr": [
+   "Quand les deux bouts de la chaîne sont identiques, la pièce se pose toute seule : plus besoin de choisir entre gauche et droite."
+  ],
+  "en": [
+   "When both ends of the chain are the same, the tile is placed automatically: no more choosing between left and right."
+  ],
+  "ar": [
+   "عندما يتطابق طرفا السلسلة تُوضع القطعة تلقائياً: لا حاجة بعد الآن للاختيار بين اليسار واليمين."
+  ]
+ },
+ {
   "version": "2026.12.19.1",
   "date": "2026-12-19",
   "fr": [

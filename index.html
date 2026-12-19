@@ -153,7 +153,10 @@ async function poll(){clearTimeout(timer);
  timer=setTimeout(poll,1500)}
 async function act(a,d={}){try{await api(a,{code,...d});sel=null;poll()}catch(e){alert(tr(e.message))}}
 function pick(a,b){if(Date.now()<animEnd)return;const ms=cur.legal.filter(m=>m.a==a&&m.b==b);if(!ms.length)return;window.FX.pick();
- if(ms.length==1||!cur.board.length)return act('play',{a,b,side:ms[0].side});sel={a,b};draw()}
+ if(ms.length==1||!cur.board.length)return act('play',{a,b,side:ms[0].side});
+ // Deux bouts identiques (ex. 5 et 5) : gauche ou droite revient au même, on ne demande pas ; on prolonge le bras le plus court (plateau équilibré).
+ if(cur.ends&&cur.ends[0]===cur.ends[1]){const si=cur.seed?cur.board.findIndex(x=>K(x)===K(cur.seed)):-1,gauche=si>=0?si:cur.board.length>>1,droite=cur.board.length-1-gauche;return act('play',{a,b,side:gauche<droite?'L':'R'})}
+ sel={a,b};draw()}
 
 const QUICK=['Bonne partie !','Bien joué !','Dépêche-toi 😄','Bonne chance !','Oups…','Quelle chance !','Revanche ?','Merci !','Je passe…','Attention, je vais finir !','😂','👏'];
 function chatPanel(v){if(v.me<0)return '';
