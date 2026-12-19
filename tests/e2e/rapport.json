@@ -1,7 +1,32 @@
 {
-  "date": "2026-12-18T22:00:40.260Z",
+  "date": "2026-12-19T04:59:42.677Z",
   "ok": [
-    "historique : replay lu à x16, plateau en chenille"
+    "pied de page ordinateur : version 2026.12.19.1 ✓",
+    "lien « JawlaDev » → https://jawladev.com/",
+    "arabe ordinateur : dir=rtl",
+    "thème ordinateur : dark → light",
+    "service worker sans cache enregistré (ordinateur)",
+    "démo ordinateur : fonctions de compte masquées",
+    "démo ordinateur : partie contre un bot jouée à la souris jusqu'à la fin de manche",
+    "pied de page téléphone : version 2026.12.19.1 ✓",
+    "lien « JawlaDev » → https://jawladev.com/",
+    "arabe téléphone : dir=rtl",
+    "thème téléphone : dark → light",
+    "service worker sans cache enregistré (téléphone)",
+    "démo téléphone : fonctions de compte masquées",
+    "démo téléphone : partie contre un bot jouée à la souris jusqu'à la fin de manche",
+    "salon : boutons Copier le lien / Partager / WhatsApp / E-mail avec le lien ?room=WFSE8",
+    "lien d'invitation : bandeau « tu es invité à rejoindre la salle » affiché avant la connexion",
+    "lien d'invitation : après connexion, entrée directe dans la salle WFSE8",
+    "salle à 2 joueurs WFSE8 : manche jouée à la souris",
+    "équipes 2 contre 2 KV5MW : manche jouée à la souris par 4 joueurs",
+    "clôture de salle : la partie disparaît pour les autres",
+    "groupe créé : lien d'invitation /groupes.html?join=LM42BJ",
+    "invité : entré directement dans le groupe via le lien",
+    "journal : score saisi et affiché",
+    "classement : tri par colonne (croissant puis décroissant)",
+    "historique : replay lu à x16, plateau en chenille",
+    "matrice : 24 combinaisons (langue × thème de table × clair/sombre × téléphone/ordinateur) sur 6 pages, sans débordement"
   ],
   "problemes": []
 }

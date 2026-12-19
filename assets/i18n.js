@@ -149,7 +149,7 @@ window.applyStatic=function(){
  document.querySelectorAll('[placeholder]').forEach(e=>{if(e._ph===undefined)e._ph=e.getAttribute('placeholder');e.setAttribute('placeholder',window.tr(e._ph))})};
 const CSS=`main{padding-top:3.4rem}
 #ibar{position:fixed;top:.6rem;inset-inline-end:.7rem;z-index:60;display:flex;gap:.3rem;background:#1a1009dd;border:1px solid #c9964a55;border-radius:999px;padding:.25rem;backdrop-filter:blur(4px)}
-#ibar button{background:transparent;color:#f1e6d0;border:0;border-radius:999px;padding:.3rem .65rem;font-weight:600;cursor:pointer}
+#ibar button:not(.bi-pill){background:transparent;color:#f1e6d0;border:0;border-radius:999px;padding:.3rem .65rem;font-weight:600;cursor:pointer}
 #ibar button.on,#ibar #ihelp{background:#d3a24f;color:#2a1808}#ibar #ihelp{width:2rem;padding:.3rem 0}
 .table,.hand,.tiles{direction:ltr}
 [dir=rtl] th,[dir=rtl] td{text-align:right}[dir=rtl] td.n,[dir=rtl] th.n{text-align:left}

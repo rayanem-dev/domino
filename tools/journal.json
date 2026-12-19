@@ -1,5 +1,18 @@
 [
  {
+  "version": "2026.12.19.1",
+  "date": "2026-12-19",
+  "fr": [
+   "Le bouton « Installer » devient une pastille avec l'icône de Domino, toujours visible tant que l'application n'est pas installée : un clic l'installe, ou vous indique comment faire."
+  ],
+  "en": [
+   "The “Install” button is now a pill with the Domino icon, always visible until the app is installed: one tap installs it, or shows you how."
+  ],
+  "ar": [
+   "صار زر «تثبيت» حبّة صغيرة تحمل أيقونة دومينو، ظاهرة دائماً إلى أن يُثبَّت التطبيق: نقرة واحدة تثبّته أو تريك الطريقة."
+  ]
+ },
+ {
   "version": "2026.12.18.1",
   "date": "2026-12-18",
   "fr": [
