@@ -51,7 +51,7 @@ window.voicePeerMute=u=>{const P=V.peers[u];if(P){P.muted=!P.muted;if(P.audio)P.
 window.voiceRender=function(){
  const room=document.getElementById('room'),b=B();
  const ok=room&&!room.classList.contains('hide')&&typeof cur!=='undefined'&&cur&&cur.me>=0&&cur.players.filter(p=>!p.bot).length>1;
- b.style.display=ok?'':'none';if(!ok)return;
+ b.style.display=ok?'':'none';document.body.classList.toggle('avec-voix',!!ok);if(!ok)return;   // classe utilisée par theme.css pour réserver la place sur téléphone
  // vocal automatique : dès qu'on est plusieurs humains dans la salle, sauf si ce joueur a déjà quitté le vocal
  if(!V.on&&!V.joining&&!V.auto[code]&&!optedOut()){V.auto[code]=1;window.voiceJoin(true)}
  if(!V.on){b.innerHTML=(V.denied?'<small>'+tr('Micro refusé ou indisponible')+'</small>':'')+'<button onclick="voiceJoin()">🎙 '+tr('Rejoindre le vocal')+'</button>';return}

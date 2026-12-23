@@ -1,7 +1,7 @@
 /* Pied de page JawlaDev (brique lib/basdepage, copiée telle quelle dans assets/basdepage.js) + bouton Installer (lib/boutoninstaller).
    Configuration unique pour toutes les pages de Domino. La version ci-dessous DOIT toujours être égale à version.json (tests/version.test.js). */
 (function () {
-  var VERSION = '2026.12.19.2';
+  var VERSION = '2026.12.23.1';
   var CR = { fr: '© 2026 JawlaDev — Tous droits réservés', en: '© 2026 JawlaDev — All rights reserved', ar: '© 2026 JawlaDev — جميع الحقوق محفوظة' };
   function go() {
     var lang = window.LANG ? window.LANG() : 'fr';

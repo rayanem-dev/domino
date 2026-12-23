@@ -1,0 +1,5 @@
+{
+ "_": "Versions des briques de la bibliothèque JawlaDev copiées telles quelles dans ce dépôt. À mettre à jour avec la copie ; tests/version.test.js compare avec ../lib quand la version de lib est la même, et signale « mise à jour disponible » sinon.",
+ "basdepage": "3.33.1",
+ "boutoninstaller": "1.2.0"
+}

@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.23.1",
+   "date": "2026-12-23",
+   "fr": [
+    "Sur téléphone, le panneau vocal ne recouvre plus les boutons du haut de l'écran."
+   ],
+   "en": [
+    "On phones, the voice panel no longer covers the buttons at the top of the screen."
+   ],
+   "ar": [
+    "على الهاتف لم تعد لوحة الصوت تغطي الأزرار في أعلى الشاشة."
+   ]
+  },
+  {
    "version": "2026.12.19.2",
    "date": "2026-12-19",
    "fr": [

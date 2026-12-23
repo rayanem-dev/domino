@@ -122,3 +122,6 @@ html[data-theme=light] .chatlog{background:#fff6e4}
 /* Pastille « Installer » (brique boutoninstaller 1.2.0, couleurs Domino) */
 :root{--bi-main:#3a2412;--bi-accent2:#8a5a1a}
 #ibar .bi-pill{white-space:nowrap}
+
+/* Téléphone : le panneau vocal se place SOUS la barre du haut (« ? » + pastille Installer) au lieu de la recouvrir ; la page lui réserve la place. */
+@media(max-width:640px){html body #voice{top:3.7rem;max-width:calc(100vw - 1.4rem)}html body.avec-voix main{padding-top:6.4rem}}

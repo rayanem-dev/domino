@@ -23,7 +23,7 @@ Jeu de domino multijoueur **gratuit** de JawlaDev, présenté sur la vitrine htt
 ## Briques de la bibliothèque `rayanem-dev/lib` (copiées **telles quelles**, ne pas les modifier)
 - `assets/basdepage.js` (pied de page : version ✓/⚠/?, copyright « © 2026 JawlaDev » → https://jawladev.com/, Confidentialité, Conditions, ↻ Actualiser, langue, clair/sombre).
 - `assets/boutoninstaller.js` + `sw.js` (bouton « Installer », service worker **sans cache**).
-- Toute la configuration est dans `assets/pied.js`. Pour mettre à jour une brique : recopier le fichier depuis `lib` ; `tests/version.test.js` compare avec `../lib` s'il est présent.
+- Toute la configuration est dans `assets/pied.js`. Pour mettre à jour une brique : recopier le fichier depuis `lib` **et mettre sa version dans `assets/briques.json`** ; `tests/version.test.js` exige l'identité avec `../lib` quand les versions sont les mêmes, et signale « mise à jour disponible » quand `lib` est plus récent.
 
 ## Tests (à lancer avant chaque livraison)
 ```bash
@@ -35,6 +35,7 @@ sh tests/e2e/lancer.sh && NODE_PATH=$(npm root -g) node tests/e2e/parcours.js   
 NODE_PATH=$(npm root -g) node tests/e2e/vocal.js 3   # vocal automatique (micro simulé)
 NODE_PATH=$(npm root -g) node tests/e2e/installer.js   # pastille « Installer » (5 cas)
 NODE_PATH=$(npm root -g) node tests/e2e/choix-cote.js   # gauche / droite non demandé si les bouts sont identiques
+NODE_PATH=$(npm root -g) node tests/e2e/recouvrement.js  # aucun élément fixed / sticky n'en recouvre un autre (156 écrans : 390 px et ordinateur, FR/AR/EN, clair/sombre)
 ```
 Le parcours (Playwright + MariaDB locale, utilisateurs fictifs) vérifie : accueil, démo sans compte, solo contre bots, salle à 2, équipes 2 contre 2, groupes + invitation par lien, championnat, journal, classement, historique/replay, FR/AR/EN × bois/ivoire × clair/sombre × téléphone/ordinateur. **Critère : zéro erreur JavaScript, zéro appel API refusé (HTTP ≥ 400).**
 

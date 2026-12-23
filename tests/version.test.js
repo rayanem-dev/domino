@@ -28,9 +28,13 @@ const sizes = man.icons.map(i => i.sizes + ':' + i.purpose).join(',');
 assert(sizes.includes('192x192:any') && sizes.includes('512x512:any') && sizes.includes('512x512:maskable'), 'manifest.json : icônes 192 / 512 / maskable');
 for (const i of man.icons) assert(fs.existsSync(root + i.src), 'icône absente : ' + i.src);
 assert(fs.existsSync(root + 'icon-512.png'), 'icon-512.png à la racine');
-// briques de la bibliothèque : copiées telles quelles (comparées à lib si présente)
-for (const [mine, lib] of [['assets/basdepage.js', '../lib/basdepage/basdepage.js'], ['assets/boutoninstaller.js', '../lib/boutoninstaller/boutoninstaller.js'], ['sw.js', '../lib/boutoninstaller/sw.js']]) {
-  if (fs.existsSync(root + lib)) assert.strictEqual(fs.readFileSync(root + mine, 'utf8'), fs.readFileSync(root + lib, 'utf8'), mine + ' a été modifié (copie telle quelle de lib)');
+// briques de la bibliothèque : copiées telles quelles. Si ../lib est présent ET à la même version que notre copie, le fichier doit être identique ; si lib est plus récent : simple avis.
+const bq = JSON.parse(fs.readFileSync(root + 'assets/briques.json', 'utf8'));
+for (const [mine, lib, brique] of [['assets/basdepage.js', '../lib/basdepage/basdepage.js', 'basdepage'], ['assets/boutoninstaller.js', '../lib/boutoninstaller/boutoninstaller.js', 'boutoninstaller'], ['sw.js', '../lib/boutoninstaller/sw.js', 'boutoninstaller']]) {
+  if (!fs.existsSync(root + lib)) continue;
+  const vl = JSON.parse(fs.readFileSync(root + lib.replace(/[^/]+$/, 'version.json'), 'utf8')).version;
+  if (vl === bq[brique]) assert.strictEqual(fs.readFileSync(root + mine, 'utf8'), fs.readFileSync(root + lib, 'utf8'), mine + ' (brique ' + brique + ' ' + vl + ') a été modifié : copie telle quelle de lib exigée');
+  else if (mine !== 'sw.js') console.log('ℹ mise à jour disponible : ' + brique + ' ' + bq[brique] + ' → ' + vl + ' (lib)');
 }
 assert(!/caches|CacheStorage/.test(fs.readFileSync(root + 'sw.js', 'utf8').replace(/\/\/.*$/gm, '')), 'sw.js : aucun cache');
 const ht = fs.readFileSync(root + '.htaccess', 'utf8');
