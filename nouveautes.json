@@ -1,6 +1,22 @@
 {
  "versions": [
   {
+   "version": "2026.12.24.1",
+   "date": "2026-12-24",
+   "fr": [
+    "Un flash doré sur la table et un effet sonore oriental marquent le début et la fin des manches et des parties.",
+    "La musique d'ambiance est plus riche : taqsim de ney, oud avec basse, darbouka, changement de ton."
+   ],
+   "en": [
+    "A golden flash on the table and an oriental sound effect mark the start and end of rounds and games.",
+    "The ambient music is richer: ney taqsim, oud with bass, darbouka, a change of key."
+   ],
+   "ar": [
+    "وميض ذهبي على الطاولة وتأثير صوتي شرقي يُعلنان بداية الجولات والمباريات ونهايتها.",
+    "موسيقى الأجواء أغنى: تقسيم على الناي وعود مع خط باص وإيقاع الدربكة وتغيير في المقام."
+   ]
+  },
+  {
    "version": "2026.12.23.1",
    "date": "2026-12-23",
    "fr": [
