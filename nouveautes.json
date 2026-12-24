@@ -1,6 +1,19 @@
 {
  "versions": [
   {
+   "version": "2026.12.24.2",
+   "date": "2026-12-24",
+   "fr": [
+    "La pastille « Installer » est plus fiable : elle se replace seule si elle gêne un autre bouton."
+   ],
+   "en": [
+    "The “Install” pill is more reliable: it moves aside by itself if it gets in the way of another button."
+   ],
+   "ar": [
+    "صارت حبّة «تثبيت» أكثر موثوقية: تغيّر مكانها تلقائياً إذا أعاقت زراً آخر."
+   ]
+  },
+  {
    "version": "2026.12.24.1",
    "date": "2026-12-24",
    "fr": [
